@@ -127,3 +127,13 @@ En yeni giriş en altta. Her oturum sonunda: **Ne yaptık / Ne öğrendik / Aç�
 
 **Açık kalanlar**
 - Hibrit/topluluk, özellik iyileştirme, CNN kapasite ×4 (14 sınıf), çoklu tohum, kademe (a), `sigs.js` doğrulaması, uzak repo (yerel).
+
+### 2026-11-07 — Ek deneylerden kalan teknik bulgular
+Ayrı bir veri kümesinde yapılan ek deneylerin dosyaları 2026-12-24'te kaldırıldı; aşağıdakiler ana veride **tekrarlanmadan** kesin sayılmamalı.
+- RF + CNN topluluğu (olasılık ortalaması) tek başına RF'den birkaç puan iyi çıktı. Ana veride denenmeli.
+- Faz döndürme / eşlenik veri artırma belirgin fark yaratmadı.
+- QAM16/64 karışıklığı bozulmasız veride de sürüyor; neden kanal bozulmaları değil.
+- İdeal senkron (bilinen frekans ve zamanlama, eşleşik süzgeç) ile sembol SNR'ı ≥ 15 dB'de 16/64 ayrılıyor. Kör senkron ön işlemi denenmeli.
+
+### 2026-12-24 — Görsel kanvas
+- Zaman çizelgesi sayfası oluşturuldu: `docs/canvas/index.html` (Artifact: https://claude.ai/artifact/8patHDhZDsZL1KzZK6xCT4). Her değişiklikten sonra güncellenecek (CLAUDE.md kuralı).

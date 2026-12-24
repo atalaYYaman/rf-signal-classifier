@@ -22,6 +22,7 @@ Karmaşık IQ örneklerinden belirli radyo frekans (RF) sinyal/modülasyon tiple
 - Deneyler tekrarlanabilir olmalı: rastgelelik tohumu (seed), config dosyası, sonuç kaydı.
 - Train / validation / test ayrımı **sinyal örneği düzeyinde** ve sızıntısız yapılmalı (data leakage kontrolü).
 - Bir şeyi çalıştırmadan "çalışıyor" deme; çıktıyı göster.
+- **Görsel kanvas:** her değişiklik veya deney sonunda `docs/canvas/index.html` içindeki `DATA` nesnesini güncelle ve aynı Artifact'i yeniden yayınla: https://claude.ai/artifact/8patHDhZDsZL1KzZK6xCT4 (zaman çizelgesi, sonuçlar, parametreler). Yalnızca ölçülmüş sayıları yaz.
 
 ## Donanım ve ortam
 - Ana makine: Windows 11, Ryzen 5 3500X (6 çekirdek), 16 GB RAM, AMD RX 5600 XT (6 GB). Python 3.14.3 kurulu.

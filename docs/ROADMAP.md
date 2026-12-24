@@ -25,7 +25,8 @@ Durum: ☐ başlamadı · ◐ sürüyor · ☑ bitti
 ## Aşama 3 — Büyütme
 - ☑ Kanal bozulmalarıyla RF ve CNN kıyası (2×2: eğitim × test; `src/robustness.py`)
 - ☑ Daha çok sınıf: 14 sınıfla kıyas (ders 8, D-008; CNN 0,778 vs RF 0,770, bozuk veri)
-- ☐ Hibrit: RF + CNN topluluğu / özellikleri CNN'e ek girdi olarak verme (tamamlayıcılık gözlemi)
+- ◐ Hibrit: RF + CNN topluluğu / özellikleri CNN'e ek girdi olarak verme — ek bir denemede umut verdi; ana veride denenmedi
+- ☐ Kör senkron ön işlemi (frekans/zamanlama toparlama + eşleşik süzgeç): QAM/PSK platosunun kök nedeni (ideal senkronla 16/64 ayrılıyor, ana veride doğrulanmadı)
 - ☐ Özellik iyileştirme: x⁸ testi, sembol hızı tahmini + sembol hızında kümülant, taşıyıcı toparlama
 - ☑ CNN'in bozuk veride geride kalmasının nedeni: veri/kapasite eksikliği (veri ×4 ile 0,877 vs RF 0,875, ders 7)
 - ☐ CNN: veri ×4 + kapasite ×4 birleşik koşu (denenmedi)

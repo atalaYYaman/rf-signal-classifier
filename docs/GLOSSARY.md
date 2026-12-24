@@ -61,3 +61,6 @@ Kural: yeni terim çıkınca buraya bir cümlelik açıklamayla eklenir. Alfabet
 - **DirectML:** Windows'un GPU hızlandırma katmanı; AMD kartlarda alternatif, ama bakım modunda.
 - **venv:** Projeye özel izole Python ortamı.
 - **Colab:** Google'ın tarayıcıdaki ücretsiz/ücretli GPU'lu not defteri ortamı.
+- **Eşleşik süzgeç (matched filter):** Alıcıda vericinin darbe şekliyle (burada RRC) aynı süzgeci uygulamak; sembol anlarında SNR'ı en yükseğe çıkarır.
+- **Kör senkronizasyon:** Taşıyıcı frekansını, fazı ve sembol zamanlamasını, gönderilen veriyi bilmeden yalnızca alınan sinyalden kestirmek.
+- **Açık küme (open-set) sınıflandırma:** Model eğitimde görmediği bir sinyal türüyle karşılaşınca bunu bilinen sınıflardan birine zorlamak yerine "bilinmiyor" diyebilmeli.

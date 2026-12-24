@@ -100,3 +100,13 @@ Format: **Karar → Gerekçe → Ne zaman yeniden bakılır**
 - **Karışıklık (en sık):** RF: qam16→qam64 0,38, qam64→qam16 0,30, qpsk→psk8 0,15, gfsk→fsk2 0,14. CNN: qam64→qam16 0,40, psk8↔qpsk 0,34/0,34, qam16→qam64 0,22, fsk2→gfsk 0,11.
 - **Tamamlayıcılık (gözlem):** RF faz mertebesinde (QPSK/8PSK) daha iyi (0,54/0,58 vs 0,44/0,44), CNN genlik seviyelerinde (16-QAM 0,62 vs 0,43) ve spektral şekilde (GFSK 0,86 vs 0,70) daha iyi. **Hibrit/topluluk bunu sömürebilir; denenmedi.**
 - **Sınırlar:** tek tohum; RF 1 tohum; CNN yalnızca width 32, 15 epoch (kapasite ×4 bu kümede denenmedi); özellik kümesi x⁸ testi ve sembol hızında kümülant içermiyor; kümülantların ~0 önemi hâlâ açıklanmadı.
+
+## D-009 — 56 sınıflı yarış, dört yöntem, Colab (2026-12-24)
+- **Sınıflar:** şemadaki 62'den 56. DC ve ton karıştırıcı `tone` ile, spot ve baraj gürültü karıştırıcı `jnoise` ile, PM `nbfm` ile birleşti; UWB (bant sığmaz) ve PRI kipi (sinyal türü değil) çıkarıldı.
+- **Veri:** blok 4096; tür başına eğitim 5000 (sonra ilk 2500/1250/625'i), doğrulama 500, test 1000; SNR -10..+20 dB; kanal bozulmaları D-007. Tohum 20261224. Veri `data/v2/` (git'e girmez).
+- **Yöntemler:** şema kural ağacı (eşikler eğitimden), random forest (100 ağaç, yaprak >= 5; bellek sınırı), gradient boosting (sklearn HistGradientBoosting), CNN (6 blok, genişlik 48).
+- **Sıra:** önce bütün aşamalar ölçülür, sorun çözmeye sonra geçilir. 4 veri boyutu x 2 gürültü aralığı.
+- **Zayıf sinyal:** ikinci grup -20/-30 dB; -40 dB ve altı uzun kayıtlı ayrı deney. Alıcıdaki güç okuması SNR değildir; gürültü tabanı ölçülünce SNR'a çevrilecek.
+- **Sınır:** her tür kendi normalize zaman ölçeğinde üretildi; gerçek hız oranları ve gerçek kayıtlar doğrulanmadı.
+- **Ortam:** ücretsiz Colab (T4), `notebooks/colab_v2.ipynb`.
+

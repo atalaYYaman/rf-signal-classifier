@@ -112,9 +112,11 @@ const DATA = {
     {t:"Ders 6: sinyali bozma", d:"11 Ekim", chg:"Gerçek hayata benzer bozulmalar eklendi.", bars:[["RF: temiz eğit, bozuk test","rf",73.0],["CNN: temiz eğit, bozuk test","cnn",75.7],["RF: bozuk eğit, bozuk test","rf",85.8],["CNN: bozuk eğit, bozuk test","cnn",83.4]], learn:"Bozulmayı eğitime katmak kaybın çoğunu geri veriyor."},
     {t:"Ders 7: CNN'e adil şans", d:"11 Ekim", chg:"Bozuk sinyal, 10 tür. Her koşuda tek ayar değişti.", bars:[["CNN temel (3 tekrar ort.)","cnn",83.8],["CNN 40 tur","cnn",84.3],["CNN 4 kat büyük ağ","cnn",86.3],["CNN 4 kat veri","cnn",87.7],["RF 4 kat veri","rf",87.5]], learn:"CNN geride değilmiş, verisi azmış. Daha çok tur fayda etmedi."},
     {t:"Ders 8: 14 tür", d:"11 Ekim", chg:"8PSK, 64-QAM, OOK, GFSK eklendi. Bozuk sinyal.", bars:[["RF, 1500 örnek","rf",75.6],["CNN, 1500 örnek","cnn",71.2],["RF, 6000 örnek","rf",77.0],["CNN, 6000 örnek","cnn",77.8]], learn:"Birbirine benzeyen çiftler karışıyor: 16/64-QAM ve QPSK/8PSK."},
-    {t:"Sırada: senkron ön işlemi", todo:true, chg:"Sinyalin frekansını ve zamanlamasını düzeltip öyle sınıflandırmak.", learn:"16/64-QAM karışıklığını azaltması bekleniyor; henüz ana veride ölçülmedi."},
-    {t:"Sonra: RF + CNN birlikte", todo:true, chg:"İki modelin tahminlerini birleştirmek.", learn:"Farklı türlerde hata yaptıkları için umut verici; ana veride ölçülmedi."},
-    {t:"Sonra: gerçek kayıtlar ve entegrasyon", todo:true, chg:"Gerçek radyo kayıtlarıyla test, ardından Saykan SDR'a ekleme.", learn:"Sentetik sonuçların gerçekte düşmesi beklenir."}
+    {t:"Yeni yarış: 56 tür, 4 yöntem", todo:true, chg:"Kural ağacı, RF, gradient boosting, CNN. 4096 ölçümlük parçalar, ücretsiz Colab.", learn:"Kod hazır ve küçük denemede çalıştı; asıl eğitim henüz yapılmadı."},
+    {t:"Aşama 1: tür başına 5000 örnek", todo:true, chg:"SNR −10…+20 dB.", learn:"Sonuç bekleniyor."},
+    {t:"Aşama 2–4: 2500, 1250, 625 örnek", todo:true, chg:"Aynı test verisi, daha az eğitim.", learn:"Amaç: en az veriyle yeterli başarının eşiği."},
+    {t:"Aşama 5–8: zayıf sinyal", todo:true, chg:"SNR −20 ve −30 dB; −40 dB ve altı uzun kayıtlarla ayrı deney.", learn:"Aşama 1–4 bitmeden başlamayacak."},
+    {t:"En son: çözümler, gerçek kayıtlar, Saykan SDR", todo:true, chg:"Bütün ölçümler bittikten sonra yön seçilecek.", learn:"Sentetik sonuçların gerçekte düşmesi beklenir."}
   ],
   snrLabels:["−10…−5","−5…0","0…5","5…10","10…15","15…20"],
   snr:{rf:[46.4,69.8,78.6,87.6,89.2,89.8], cnn:[44.7,76.7,83.3,85.2,88.0,87.8]},

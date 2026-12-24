@@ -137,3 +137,7 @@ Ayrı bir veri kümesinde yapılan ek deneylerin dosyaları 2026-12-24'te kaldı
 
 ### 2026-12-24 — Görsel kanvas
 - Zaman çizelgesi sayfası oluşturuldu: `docs/canvas/index.html` (Artifact: https://claude.ai/artifact/8patHDhZDsZL1KzZK6xCT4). Her değişiklikten sonra güncellenecek (CLAUDE.md kuralı).
+
+### 2026-12-24 — 56 türlü yarışın kurulumu (D-009)
+- `signals_v2.py`, `dataset_v2.py`, `features_v2.py`, `rules_v2.py`, `run_v2.py`, Colab defteri yazıldı.
+- Küçük denemede (tür başına 100) boru hattı uçtan uca çalıştı; asıl eğitim henüz başlamadı.

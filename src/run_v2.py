@@ -77,7 +77,9 @@ def classic(a):
         m = RandomForestClassifier(n_jobs=a.jobs, **cfg).fit(Ftr, ytr)
     else:
         from sklearn.ensemble import HistGradientBoostingClassifier
-        cfg = dict(max_iter=100, learning_rate=0.1, max_leaf_nodes=31, early_stopping=False, random_state=0)
+        # lr 0.1 ve düzenlileştirmesiz eğitim tür başına >=1000 örnekte çöküyordu (docs/PROJECT_LOG.md)
+        cfg = dict(max_iter=100, learning_rate=0.05, l2_regularization=1.0, min_samples_leaf=100,
+                   max_leaf_nodes=31, early_stopping=False, random_state=0)
         m = HistGradientBoostingClassifier(**cfg).fit(Ftr, ytr)
     val_acc = (m.predict(Fva) == yva).mean()
     report(a, m.predict(Fte), val_acc, dict(config=cfg, seconds=time.time() - t0))

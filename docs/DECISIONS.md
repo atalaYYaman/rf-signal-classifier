@@ -110,3 +110,4 @@ Format: **Karar → Gerekçe → Ne zaman yeniden bakılır**
 - **Sınır:** her tür kendi normalize zaman ölçeğinde üretildi; gerçek hız oranları ve gerçek kayıtlar doğrulanmadı.
 - **Ortam:** ücretsiz Colab (T4), `notebooks/colab_v2.ipynb`.
 
+**D-009 güncelleme (2026-12-24):** Gradient boosting ayarı: öğrenme hızı .05, l2 = 1, yaprakta en az 100 örnek, 100 tur. Gerekçe: eski ayar (.1, düzenlileştirmesiz) tür başına 1000 örnekte çöktü. Dört eğitim boyutunda da bu ayar kullanılır; ayar doğrulama verisine bakılarak seçildi.

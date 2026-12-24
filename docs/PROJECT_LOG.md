@@ -141,3 +141,30 @@ Ayrı bir veri kümesinde yapılan ek deneylerin dosyaları 2026-12-24'te kaldı
 ### 2026-12-24 — 56 türlü yarışın kurulumu (D-009)
 - `signals_v2.py`, `dataset_v2.py`, `features_v2.py`, `rules_v2.py`, `run_v2.py`, Colab defteri yazıldı.
 - Küçük denemede (tür başına 100) boru hattı uçtan uca çalıştı; asıl eğitim henüz başlamadı.
+
+### 2026-12-24 — Aşama 1 sonuçları (56 tür, 5000/tür, Colab T4)
+| Yöntem | Doğrulama | Test | SNR dilimleri (−10…+20 dB, 5'er dB) |
+|---|---|---|---|
+| CNN | .862 | .860 | .63 .83 .91 .92 .93 .93 |
+| RF | .856 | .855 | .62 .79 .88 .93 .95 .96 |
+| Kural ağacı | .330 | .331 | .09 .21 .28 .43 .49 .48 |
+| Gradient boosting | .509 | .515 | .51 .53 .40 .44 .58 .63 |
+
+- Kaynak: Colab çıktısının ekran görüntüsü; ayrıntılı JSON'lar Drive `rf_v2/` içinde.
+- CNN süresi 4150 sn (15 tur). Özellik çıkarma: 2448 + 244 + 486 sn.
+- GB sonucu şüpheli (RF'den çok düşük, SNR'la düzenli artmıyor, küçük denemede .764 idi). Tahmin: eğitim sayısal olarak kararsız (öğrenme hızı / düzenlileştirme). Doğrulanmadı. Düzeltilirse aşama 1–4'ün tamamında aynı ayarla yeniden koşulacak.
+
+### 2026-12-24 — GB çöküşünün teşhisi
+Yerel küçük veri (`--name gbdbg`, 56 tür; aynı tohum düzeni), tur tur doğrulama başarısı:
+
+| Tür başına | Ayar | 25. tur | 50. tur | 100. tur |
+|---|---|---|---|---|
+| 100 | eski (lr .1) | .736 | .764 | .776 |
+| 1000 | eski (lr .1) | .797 | **.392** | .398 |
+| 1000 | lr .05 | .817 | .833 | .845 |
+| 1000 | l2=1 | .825 | .841 | .844 |
+| 1000 | lr .05 + l2=1 + yaprakta ≥100 | .818 | .834 | .848 |
+
+- Sorun yeniden üretildi: eski ayarda veri artınca eğitim 25–50. turlar arasında çöküyor.
+- Yeni ayar (son satır) `run_v2.py`'ye işlendi; betikle 1000/tür: doğrulama .848, test .844. 5000/tür ölçeğinde henüz doğrulanmadı.
+- Aşama 1–4'ün GB koşuları yeni ayarla yinelenecek (defterde "GB düzeltmesi" hücresi).

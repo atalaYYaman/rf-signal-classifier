@@ -168,3 +168,42 @@ Yerel küçük veri (`--name gbdbg`, 56 tür; aynı tohum düzeni), tur tur doğ
 - Sorun yeniden üretildi: eski ayarda veri artınca eğitim 25–50. turlar arasında çöküyor.
 - Yeni ayar (son satır) `run_v2.py`'ye işlendi; betikle 1000/tür: doğrulama .848, test .844. 5000/tür ölçeğinde henüz doğrulanmadı.
 - Aşama 1–4'ün GB koşuları yeni ayarla yinelenecek (defterde "GB düzeltmesi" hücresi).
+
+### 2026-12-24 — Aşama 1–4: kural ağacı, RF, GB (Colab)
+Test doğruluğu (56.000 parça). Süre: yalnız eğitim + tahmin, sn; özellik çıkarma (3178 sn, bir kez) hariç.
+
+| Yöntem | 5000 | 2500 | 1250 | 625 |
+|---|---|---|---|---|
+| GB (yeni ayar) | .864 (702) | .857 (414) | .849 (279) | .834 (201) |
+| CNN (T4) | .860 (4150) | bekliyor | bekliyor | bekliyor |
+| RF | .855 (423) | .844 (193) | .832 (101) | .817 (47) |
+| Kural ağacı | .331 (10) | .335 (5) | .341 (10) | .343 (2) |
+
+SNR dilimleri (−10…+20 dB, 5'er dB):
+
+| | 5000 | 2500 | 1250 | 625 |
+|---|---|---|---|---|
+| GB | .64 .81 .89 .94 .96 .96 | .62 .80 .89 .93 .95 .95 | .60 .79 .88 .93 .95 .95 | .58 .77 .87 .92 .94 .94 |
+| RF | .62 .79 .88 .93 .95 .96 | .60 .77 .87 .92 .95 .95 | .59 .75 .86 .91 .94 .94 | .56 .74 .85 .90 .93 .93 |
+| Kural | .09 .21 .28 .43 .49 .48 | .09 .21 .29 .44 .50 .49 | .09 .21 .29 .44 .52 .50 | .10 .21 .29 .45 .51 .50 |
+
+- GB düzeltmesi 5000/tür ölçeğinde doğrulandı (.515 → .864).
+- Her koşu tek tohum; GB, CNN, RF arasındaki 1 puanın altındaki farklarla sıralama kesin sayılmamalı.
+- Kalan: CNN 2500 (12/15 turda, kayıt Drive'da), 1250, 625. Colab GPU kullanım hakkı bekleniyor.
+
+### 2026-12-24 — En zor türler (aşama 1, tür başına 5000; test, tüm SNR)
+| Tür | GB | RF | CNN | CNN'de en çok karıştığı |
+|---|---|---|---|---|
+| qam64 | .28 | .29 | .34 | qam256 (.29) |
+| qam256 | .39 | .40 | .33 | qam64 (.35) |
+| qam16 | .40 | .40 | .45 | qam64 (.19) |
+| pi4 | .47 | .48 | .41 | psk8 (.22) |
+| qpsk | .51 | .51 | .38 | psk8 (.23) |
+| apsk | .54 | .52 | .56 | qam16 (.13) |
+| psk8 | .63 | .61 | .33 | qpsk (.25) |
+| oqpsk | .67 | .69 | .72 | pi4 (.07) |
+
+- Bu 8 tür tüm hataların GB'de %54'ü, RF'de %51'i, CNN'de %57'si; kalan 48 türün ortalaması .92–.93.
+- Diğer: am → cquam (GB .17, RF .18); yalnız CNN'in ilk 10'unda ofdm → fbmc (.21), gfsk → msk (.13).
+- Faz sayısı grubunda (qpsk, pi4, psk8) CNN, GB/RF'den zayıf. Tahmin (doğrulanmadı): GB/RF'ye verilen x⁸ özellikleri faz sayısını doğrudan ölçüyor.
+- Çözüm denemesi yapılmadı; bütün aşamalar ölçüldükten sonra.

@@ -67,19 +67,25 @@ svg text{fill:var(--mut);font:12px var(--mono)}
 
 <section>
   <h2>Zaman çizelgesi</h2>
-  <p class="small mut" style="margin-bottom:12px"><span class="key" style="background:var(--ok)"></span>Kural ağacı <span class="key" style="background:var(--warn);margin-left:12px"></span>GB <span class="key" style="background:var(--rf);margin-left:12px"></span>RF <span class="key" style="background:var(--cnn);margin-left:12px"></span>CNN. Çubuklar test doğruluğu.</p>
+  <p class="small mut" style="margin-bottom:12px"><span class="key" style="background:var(--mut)"></span>Kural ağacı <span class="key" style="background:var(--ok);margin-left:12px"></span>GB <span class="key" style="background:var(--rf);margin-left:12px"></span>RF <span class="key" style="background:var(--cnn);margin-left:12px"></span>CNN. Çubuklar test doğruluğu.</p>
   <ol class="tl" id="timeline"></ol>
 </section>
 
 <section>
+  <h2>Eğitim verisi azalınca ne oluyor?</h2>
+  <p class="small mut" style="margin-bottom:8px">56 tür, test doğruluğu. Sütunlar tür başına eğitim örneği.</p>
+  <div class="panel scroll"><table id="sizes"></table></div>
+</section>
+
+<section>
   <h2>Gürültüye göre doğruluk (son deney)</h2>
-  <p class="small mut" style="margin-bottom:8px">56 tür, aşama 1 (tür başına 5000). GB eğrisi şüpheli.</p>
+  <p class="small mut" style="margin-bottom:8px">56 tür, aşama 1 (tür başına 5000 eğitim örneği).</p>
   <div class="panel"><svg id="snr" viewBox="0 0 640 300" role="img" aria-label="SNR aralığına göre dört yöntemin test doğruluğu"></svg></div>
 </section>
 
 <section>
   <h2>En çok hangi türde zorlanıyor?</h2>
-  <p class="small mut" style="margin-bottom:8px">Ders 8 deneyi (14 tür). 56 türün ayrıntısı henüz işlenmedi.</p>
+  <p class="small mut" style="margin-bottom:8px">56 tür, tür başına 5000. Üç yöntemde de en zor 10 tür arasında olan 8 tür. Her türde sırayla: yeşil GB, turuncu RF, mavi CNN.</p>
   <div class="panel" id="classes" style="display:flex;flex-direction:column;gap:10px"></div>
 </section>
 
@@ -99,9 +105,9 @@ svg text{fill:var(--mut);font:12px var(--mono)}
 const DATA = {
   updated: "24 Aralık 2026",
   tiles: [
-    ["En iyi doğruluk", "%86,0", "CNN, 56 tür, aşama 1"],
-    ["RF aynı koşulda", "%85,5", "tek koşu, fark küçük"],
-    ["Tür sayısı", "56", "şemadaki 62 sinyalden"],
+    ["En iyi doğruluk", "%86,4", "GB, 56 tür, tür başına 5000"],
+    ["CNN ve RF, aynı koşul", "%86,0 / %85,5", "üç yöntem 1 puan içinde"],
+    ["625 örnekle", "%83,4", "GB; 5000'e göre 3 puan düşük"],
     ["Gerçek kayıt testi", "Yok", "tüm sonuçlar sentetik veride"]
   ],
   timeline: [
@@ -112,16 +118,19 @@ const DATA = {
     {t:"Ders 6: sinyali bozma", d:"11 Ekim", chg:"Gerçek hayata benzer bozulmalar eklendi.", bars:[["RF: temiz eğit, bozuk test","rf",73.0],["CNN: temiz eğit, bozuk test","cnn",75.7],["RF: bozuk eğit, bozuk test","rf",85.8],["CNN: bozuk eğit, bozuk test","cnn",83.4]], learn:"Bozulmayı eğitime katmak kaybın çoğunu geri veriyor."},
     {t:"Ders 7: CNN'e adil şans", d:"11 Ekim", chg:"Bozuk sinyal, 10 tür. Her koşuda tek ayar değişti.", bars:[["CNN temel (3 tekrar ort.)","cnn",83.8],["CNN 40 tur","cnn",84.3],["CNN 4 kat büyük ağ","cnn",86.3],["CNN 4 kat veri","cnn",87.7],["RF 4 kat veri","rf",87.5]], learn:"CNN geride değilmiş, verisi azmış. Daha çok tur fayda etmedi."},
     {t:"Ders 8: 14 tür", d:"11 Ekim", chg:"8PSK, 64-QAM, OOK, GFSK eklendi. Bozuk sinyal.", bars:[["RF, 1500 örnek","rf",75.6],["CNN, 1500 örnek","cnn",71.2],["RF, 6000 örnek","rf",77.0],["CNN, 6000 örnek","cnn",77.8]], learn:"Birbirine benzeyen çiftler karışıyor: 16/64-QAM ve QPSK/8PSK."},
-    {t:"Aşama 1: 56 tür, tür başına 5000 örnek", d:"24 Aralık", chg:"Dört yöntem, aynı test verisi (56.000 parça). 4096 ölçüm, SNR −10…+20 dB, Colab.", bars:[["Kural ağacı","ok",33.1],["Gradient boosting (şüpheli)","warn",51.5],["RF","rf",85.5],["CNN","cnn",86.0]], learn:"CNN ve RF başa baş. Gradient boosting sonucu aynı özelliklerle RF'den çok düşük: ayar sorunu olduğu küçük veride doğrulandı (tür başına 1000: eski ayar %39,8, yeni ayar %84,8 doğrulama). Yeni ayarla Colab'de yeniden koşulacak."},
-    {t:"Aşama 2–4: 2500, 1250, 625 örnek", todo:true, chg:"Aynı test verisi, daha az eğitim.", learn:"Aşama 2 (2500) Colab'de çalıştırılıyor. Amaç: en az veriyle yeterli başarının eşiği."},
+    {t:"Aşama 1: 56 tür, tür başına 5000 örnek", d:"24 Aralık", chg:"Dört yöntem, aynı test verisi (56.000 parça). 4096 ölçüm, SNR −10…+20 dB, Colab.", bars:[["Kural ağacı","mut",33.1],["Gradient boosting","ok",86.4],["RF","rf",85.5],["CNN","cnn",86.0]], learn:"GB, CNN ve RF birbirine çok yakın. GB ilk koşuda %51,5 vermişti; ayar düzeltilince %86,4 oldu."},
+    {t:"Aşama 2: 56 tür, tür başına 2500 örnek", d:"24 Aralık, CNN bekliyor", chg:"Aynı test verisi, yarı eğitim. CNN 15 turun 12'sinde kaldı (ekran kartı hakkı doldu).", bars:[["Kural ağacı","mut",33.5],["Gradient boosting","ok",85.7],["RF","rf",84.4]], learn:"Veri yarıya inince GB 0,7, RF 1,1 puan düştü."},
+    {t:"Aşama 3: 56 tür, tür başına 1250 örnek", d:"24 Aralık, CNN bekliyor", chg:"Aynı test verisi, dörtte bir eğitim.", bars:[["Kural ağacı","mut",34.1],["Gradient boosting","ok",84.9],["RF","rf",83.2]], learn:"GB 1,5, RF 2,3 puan düşük (5000'e göre)."},
+    {t:"Aşama 4: 56 tür, tür başına 625 örnek", d:"24 Aralık, CNN bekliyor", chg:"Aynı test verisi, sekizde bir eğitim.", bars:[["Kural ağacı","mut",34.3],["Gradient boosting","ok",83.4],["RF","rf",81.7]], learn:"8 kat az veriyle kayıp 3–4 puan. Kural ağacı veriden bağımsız, hep %33–34."},
     {t:"Aşama 5–8: zayıf sinyal", todo:true, chg:"SNR −20 ve −30 dB; −40 dB ve altı uzun kayıtlarla ayrı deney.", learn:"Aşama 1–4 bitmeden başlamayacak."},
     {t:"En son: çözümler, gerçek kayıtlar, Saykan SDR", todo:true, chg:"Bütün ölçümler bittikten sonra yön seçilecek.", learn:"Sentetik sonuçların gerçekte düşmesi beklenir."}
   ],
+  sizes:[["Yöntem","5000","2500","1250","625"],["Gradient boosting","%86,4","%85,7","%84,9","%83,4"],["CNN","%86,0","bekliyor","bekliyor","bekliyor"],["RF","%85,5","%84,4","%83,2","%81,7"],["Kural ağacı","%33,1","%33,5","%34,1","%34,3"]],
   snrLabels:["−10…−5","−5…0","0…5","5…10","10…15","15…20"],
-  snr:{rules:[9,21,28,43,49,48], gb:[51,53,40,44,58,63], rf:[62,79,88,93,95,96], cnn:[63,83,91,92,93,93]},
-  classes:[["noise",96,100],["tone",94,90],["am",91,90],["fm",82,88],["bpsk",82,77],["qpsk",54,45],["qam16",43,62],["fsk2",76,82],["ofdm",88,88],["radar",98,98],["psk8",58,44],["qam64",52,47],["ook",94,94],["gfsk",70,86]],
+  snr:{rules:[9,21,28,43,49,48], gb:[64,81,89,94,96,96], rf:[62,79,88,93,95,96], cnn:[63,83,91,92,93,93]},
+  classes:[["qam64",28,29,34],["qam256",39,40,33],["qam16",40,40,45],["pi4",47,48,41],["qpsk",51,51,38],["apsk",54,52,56],["psk8",63,61,33],["oqpsk",67,69,72]],
   params:[["Ayar (56 türlü yarış)","Değer"],["Sinyal parçası","4096 ölçüm (I ve Q)"],["Gürültü (SNR)","−10…+20 dB, eşit dağılımlı"],["Bozulmalar","0–3 yansıma, ±%2 zamanlama, ±0,03 frekans kayması, faz gürültüsü, ±1 dB ve ±5° I/Q"],
-    ["CNN","6 katman bloğu, taban genişlik 48, 15 tur, 256'lık gruplar, Adam 0,002"],["RF","100 karar ağacı, yaprakta en az 5 örnek"],["Gradient boosting","Aşama 1: 100 tur, öğrenme hızı 0,1 (çöktü). Yeni: 0,05, L2=1, yaprakta en az 100"],["Kural ağacı","şemadaki yapı, düğümlerde veriden öğrenilen eşikler"]],
+    ["CNN","6 katman bloğu, taban genişlik 48, 15 tur, 256'lık gruplar, Adam 0,002"],["RF","100 karar ağacı, yaprakta en az 5 örnek"],["Gradient boosting","100 tur, öğrenme hızı 0,05, L2=1, yaprakta en az 100 örnek"],["Kural ağacı","şemadaki yapı, düğümlerde veriden öğrenilen eşikler"]],
   splits:[["Deney","Tür","Eğitim / tür","Doğrulama / tür","Test / tür","Toplam test"],["Ders 4–7","10","1500 (veri deneyinde 6000)","200","300","3000"],["Ders 8","14","1500 ve 6000","200","300","4200"],["Aşama 1–4","56","5000, 2500, 1250, 625","500","1000","56.000"]]
 };
 
@@ -132,8 +141,9 @@ const bar = (label, kind, v) => `<div class="bar"><span>${label}</span><div clas
 $("updated").textContent = DATA.updated;
 $("tiles").innerHTML = DATA.tiles.map(([a,b,c]) => `<div class="panel tile"><span class="small mut">${a}</span><b>${b}</b><span class="small mut">${c}</span></div>`).join("");
 $("timeline").innerHTML = DATA.timeline.map(s => `<li class="${s.todo ? "todo" : ""}"><div><h3>${s.t}</h3>${s.d ? `<span class="small mut">${s.d}</span>` : `<span class="small mut">henüz yapılmadı</span>`}</div><p class="chg">${s.chg}</p>${(s.bars || []).map(b => bar(...b)).join("")}<p class="small lesson">${s.learn}</p></li>`).join("");
-$("classes").innerHTML = DATA.classes.map(([n,r,c]) => `<div>${bar(n,"rf",r)}${bar("","cnn",c)}</div>`).join("");
+$("classes").innerHTML = DATA.classes.map(([n,g,r,c]) => `<div>${bar(n,"ok",g)}${bar("","rf",r)}${bar("","cnn",c)}</div>`).join("");
 const table = rows => rows.map((r,i) => `<tr>${r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("");
+$("sizes").innerHTML = table(DATA.sizes);
 $("params").innerHTML = table(DATA.params);
 $("splits").innerHTML = table(DATA.splits);
 
@@ -141,7 +151,7 @@ $("splits").innerHTML = table(DATA.splits);
   const x = i => 60 + i * 110, y = v => 250 - v * 2.3;
   let s = [0,25,50,75,100].map(v => `<line x1="50" x2="630" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="44" y="${y(v)+4}" text-anchor="end">%${v}</text>`).join("");
   s += DATA.snrLabels.map((l,i) => `<text x="${x(i)}" y="272" text-anchor="middle">${l}</text>`).join("") + `<text x="335" y="294" text-anchor="middle">SNR (dB), sağa gittikçe daha az gürültü</text>`;
-  const col = {rules:"ok",gb:"warn",rf:"rf",cnn:"cnn"}, name = {rules:"Kural",gb:"GB",rf:"RF",cnn:"CNN"};
+  const col = {rules:"mut",gb:"ok",rf:"rf",cnn:"cnn"}, name = {rules:"Kural",gb:"GB",rf:"RF",cnn:"CNN"};
   for (const k in col) {
     s += `<polyline fill="none" stroke="var(--${col[k]})" stroke-width="3" points="${DATA.snr[k].map((v,i) => x(i)+","+y(v)).join(" ")}"/>`;
     s += DATA.snr[k].map((v,i) => `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--${col[k]})"><title>${name[k]} ${DATA.snrLabels[i]} dB: ${pct(v)}</title></circle>`).join("");

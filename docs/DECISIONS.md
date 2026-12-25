@@ -118,3 +118,9 @@ Format: **Karar → Gerekçe → Ne zaman yeniden bakılır**
 - **Karar:** SNR −30…−10 dB tek veri seti (`--name v2weak`), sonuçlar Drive `rf_v2_weak/`. Önce yalnız tür başına 5000; sonuca göre 2500/1250/625.
 - **Gerekçe:** bu gürültüde çoğu tür büyük olasılıkla ayırt edilemeyecek; öğrenilebilir bir şey görmeden 16 eğitim koşulmaz.
 - **Ne zaman yeniden bakılır:** aşama 5 sonuçlarında; SDR gürültü tabanı öğrenilince SNR aralığı.
+
+## D-011 — Uzun kayıt deneyi; aşama 6–8 atlandı (2026-12-25)
+- **Karar:** zayıf sinyalde 2500/1250/625 aşamaları ayrıca koşulmaz. Yerine kayıt uzunluğu deneyi: 4096 ↔ 16384 ölçüm, SNR −30…−10 dB, tür başına 1250, aynı dört yöntem ve ayarlar (`data/v2weak16k`, Drive `rf_v2_weak16k/`). 4096'lık 1250 koşusu atlanan aşama 7'nin kendisidir.
+- **Gerekçe:** 5000 örnekle en iyi %12; daha az veriyle artması beklenmez. 4 kat uzun kayıt en iyi ihtimalle 10·log10(4) = 6 dB kazandırır; −40 dB hedefinin mesafesini gösterir.
+- **Sınırlar:** her uzunluk için ayrı model; CNN mimarisi değiştirilmedi (ortalama/en büyük özetlemesi uzun kayıttan tam yararlanamayabilir); `impulse` darbe sayısı uzunlukla ölçeklendi; faz gürültüsü uzun kayıtta daha çok birikir; 16384'te doğrulama 250, test 500/tür.
+- **Ne zaman yeniden bakılır:** sonuçlar gelince; SDR gürültü tabanı öğrenilince.

@@ -255,3 +255,8 @@ SNR dilimleri (−10…+20 dB, 5'er dB):
 - "gürültü" cevabının payı: GB %21, RF %11, CNN %8 (gerçek pay %1,8). GB ve RF'de isabet %4.
 - SNR kaydın tamamının ortalama gücüne göre (`signals_v2.make_sample`); darbeli türlerde darbe anındaki güç ortalamadan yüksek, bu onları avantajlı yapar.
 - Yalnız GB/RF listesinde dar bantlılar (tone, rtty, fmtone), yalnız CNN listesinde radar dalga biçimleri (lfm, nlfm, stepf, polyph, barker). Nedeni ölçülmedi.
+
+### 2026-12-25 — Uzun kayıt deneyi hazırlandı (D-011)
+- `signals_v2.set_length` ve `dataset_v2.py --length`. 4096'lık veri değişiklik öncesiyle birebir aynı (tüm bölmeler, tür başına 20/5/5 örnekle karşılaştırıldı).
+- 16384'te dört yöntem yerelde küçük veriyle uçtan uca çalıştı. CNN'in geri yayılım için sakladığı bellek 256'lık grupta ~8,9 GiB (T4 sınırının altında, T4'te denenmedi).
+- Colab hücresi not defterinde; henüz çalıştırılmadı.

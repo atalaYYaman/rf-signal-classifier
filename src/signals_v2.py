@@ -12,6 +12,12 @@ N = 4096
 TAU = 2 * np.pi
 
 
+def set_length(n):
+    """Kayıt uzunluğunu değiştirir (uzun kayıt deneyi). 4096'da veri eskisiyle birebir aynıdır."""
+    global N
+    N = n
+
+
 def _t():
     return np.arange(N)
 
@@ -24,10 +30,10 @@ def _carrier(rng, fr=0.2):
     return _cis(rng.uniform(-fr, fr), rng.uniform(0, TAU))
 
 
-def _bandnoise(rng, lo, hi, n=N):
+def _bandnoise(rng, lo, hi):
     """[lo, hi] frekans bandında karmaşık Gauss gürültü (lo<0 olabilir)."""
-    X = rng.standard_normal(n) + 1j * rng.standard_normal(n)
-    f = np.fft.fftfreq(n)
+    X = rng.standard_normal(N) + 1j * rng.standard_normal(N)
+    f = np.fft.fftfreq(N)
     X[(f < lo) | (f > hi)] = 0
     return _unit_power(np.fft.ifft(X))
 
@@ -106,7 +112,8 @@ def g_noise(rng):
 
 def g_impulse(rng):
     x = np.zeros(N, dtype=complex)
-    k = rng.choice(N, int(rng.integers(8, 40)), replace=False)
+    # darbe sayısı uzunlukla artar; yoksa uzun kayıtta aynı güç daha az ana sıkışır ve tür yapay olarak kolaylaşır
+    k = rng.choice(N, int(rng.integers(8, 40)) * N // 4096, replace=False)
     x[k] = (rng.standard_normal(len(k)) + 1j * rng.standard_normal(len(k))) * rng.uniform(1, 3, len(k))
     return x
 

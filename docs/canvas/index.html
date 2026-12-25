@@ -84,6 +84,13 @@ svg text{fill:var(--mut);font:12px var(--mono)}
 </section>
 
 <section>
+  <h2>Zayıf sinyalde en çok tanınan türler</h2>
+  <p class="small mut" style="margin-bottom:8px">−30…−10 dB, tür başına 5000. Üç yöntemin de ilk 15'inde olan 8 tür. Her hücre: bulma / isabet (%). Bulma, o türdeki parçaların kaçını bildiği; isabet, "bu tür" dediğinde kaçında haklı olduğu. Aralığın tamamının ortalaması.</p>
+  <div class="panel scroll"><table id="weak"></table></div>
+  <p class="small" style="margin-top:8px">Model ayırt edemediğine çoğu zaman "gürültü" diyor: GB parçaların %21'ine, RF %11'ine, CNN %8'ine. GB ve RF'de bu cevapların yalnız %4'ü gerçekten gürültüydü.</p>
+</section>
+
+<section>
   <h2>En çok hangi türde zorlanıyor?</h2>
   <p class="small mut" style="margin-bottom:8px">56 tür, tür başına 5000, −10…+20 dB. Üç yöntemde de en zor 10 tür arasında olan 8 tür. Her türde sırayla: yeşil GB, turuncu RF, mavi CNN.</p>
   <div class="panel" id="classes" style="display:flex;flex-direction:column;gap:10px"></div>
@@ -131,6 +138,7 @@ const DATA = {
     {from:-30, to:-10, rules:[2,2,2,2,2,7], gb:[2,2,3,8,20,40], rf:[2,2,3,8,18,37], cnn:[2,2,3,7,20,36]},
     {from:-10, to:20, rules:[9,21,28,43,49,48], gb:[64,81,89,94,96,96], rf:[62,79,88,93,95,96], cnn:[63,83,91,92,93,93]}
   ],
+  weak:[["Tür","GB","RF","CNN"],["impulse (ani darbeler)","47 / 23","45 / 29","43 / 38"],["rpulse (düz radar darbesi)","30 / 36","31 / 35","24 / 37"],["agile (frekans atlayan darbe)","29 / 28","29 / 28","35 / 43"],["psk31","27 / 30","29 / 29","23 / 14"],["jsweep (süpürmeli karıştırıcı)","22 / 16","23 / 16","28 / 19"],["ssb","19 / 25","20 / 26","19 / 22"],["pam (darbe genliği)","16 / 23","17 / 23","19 / 13"],["fmcw (süpürmeli radar)","17 / 14","18 / 12","20 / 10"]],
   classes:[["qam64",28,29,34],["qam256",39,40,33],["qam16",40,40,45],["pi4",47,48,41],["qpsk",51,51,38],["apsk",54,52,56],["psk8",63,61,33],["oqpsk",67,69,72]],
   params:[["Ayar (56 türlü yarış)","Değer"],["Sinyal parçası","4096 ölçüm (I ve Q)"],["Gürültü (SNR)","aşama 1–4: −10…+20 dB; aşama 5: −30…−10 dB; eşit dağılımlı"],["Bozulmalar","0–3 yansıma, ±%2 zamanlama, ±0,03 frekans kayması, faz gürültüsü, ±1 dB ve ±5° I/Q"],
     ["CNN","6 katman bloğu, taban genişlik 48, 15 tur, 256'lık gruplar, Adam 0,002"],["RF","100 karar ağacı, yaprakta en az 5 örnek"],["Gradient boosting","100 tur, öğrenme hızı 0,05, L2=1, yaprakta en az 100 örnek"],["Kural ağacı","şemadaki yapı, düğümlerde veriden öğrenilen eşikler"]],
@@ -147,6 +155,7 @@ $("timeline").innerHTML = DATA.timeline.map(s => `<li class="${s.todo ? "todo" :
 $("classes").innerHTML = DATA.classes.map(([n,g,r,c]) => `<div>${bar(n,"ok",g)}${bar("","rf",r)}${bar("","cnn",c)}</div>`).join("");
 const table = rows => rows.map((r,i) => `<tr>${r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("");
 $("sizes").innerHTML = table(DATA.sizes);
+$("weak").innerHTML = table(DATA.weak);
 $("params").innerHTML = table(DATA.params);
 $("splits").innerHTML = table(DATA.splits);
 

@@ -238,3 +238,20 @@ SNR dilimleri (−10…+20 dB, 5'er dB):
 - Süreler: veri 303/30/58 sn, özellikler 1102/110/222 sn, CNN 4214 sn.
 - Tür bazında sonuçlar Drive `rf_v2_weak/*.json` içinde; henüz incelenmedi.
 - Aşama 6–8 (2500/1250/625) için karar bekliyor.
+
+### 2026-12-25 — Aşama 5 tür bazında (−30…−10 dB, 5000; bulma/isabet %)
+| Tür (üç yöntemin de ilk 15'inde) | GB | RF | CNN |
+|---|---|---|---|
+| impulse | 47/23 | 45/29 | 43/38 |
+| rpulse | 30/36 | 31/35 | 24/37 |
+| agile | 29/28 | 29/28 | 35/43 |
+| psk31 | 27/30 | 29/29 | 23/14 |
+| jsweep | 22/16 | 23/16 | 28/19 |
+| ssb | 19/25 | 20/26 | 19/22 |
+| pam | 16/23 | 17/23 | 19/13 |
+| fmcw | 17/14 | 18/12 | 20/10 |
+
+- Hiçbir tür güvenilir tanınmıyor (en iyisi impulse, bulma %43–47).
+- "gürültü" cevabının payı: GB %21, RF %11, CNN %8 (gerçek pay %1,8). GB ve RF'de isabet %4.
+- SNR kaydın tamamının ortalama gücüne göre (`signals_v2.make_sample`); darbeli türlerde darbe anındaki güç ortalamadan yüksek, bu onları avantajlı yapar.
+- Yalnız GB/RF listesinde dar bantlılar (tone, rtty, fmtone), yalnız CNN listesinde radar dalga biçimleri (lfm, nlfm, stepf, polyph, barker). Nedeni ölçülmedi.

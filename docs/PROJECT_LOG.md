@@ -207,3 +207,21 @@ SNR dilimleri (−10…+20 dB, 5'er dB):
 - Diğer: am → cquam (GB .17, RF .18); yalnız CNN'in ilk 10'unda ofdm → fbmc (.21), gfsk → msk (.13).
 - Faz sayısı grubunda (qpsk, pi4, psk8) CNN, GB/RF'den zayıf. Tahmin (doğrulanmadı): GB/RF'ye verilen x⁸ özellikleri faz sayısını doğrudan ölçüyor.
 - Çözüm denemesi yapılmadı; bütün aşamalar ölçüldükten sonra.
+
+### 2026-12-25 — CNN aşama 2–4; aşama 1–4 tamam (Colab Pro, T4)
+| Yöntem (test) | 5000 | 2500 | 1250 | 625 |
+|---|---|---|---|---|
+| GB | .864 | .857 | .849 | .834 |
+| CNN | .860 | .843 | .818 | .786 |
+| RF | .855 | .844 | .832 | .817 |
+| Kural ağacı | .331 | .335 | .341 | .343 |
+
+| CNN | doğrulama | süre (sn) | SNR dilimleri (−10…+20 dB, 5'er dB) |
+|---|---|---|---|
+| 2500 | .844 | 2123 | .61 .81 .89 .92 .92 .92 |
+| 1250 | .820 | 1143 | .56 .79 .87 .89 .90 .90 |
+| 625 | .786 | 626 | .52 .76 .84 .86 .87 .87 |
+
+- Az veride en çok CNN kaybediyor. Uyarı: tur sayısı her boyutta 15, yani 625'te güncelleme adımı 5000'dekinin 1/8'i; veri etkisi ile adım sayısı etkisi ayrılmadı.
+- Her koşu tek tohum.
+- Sırada: zayıf sinyal aşamaları (5–8).

@@ -111,3 +111,10 @@ Format: **Karar → Gerekçe → Ne zaman yeniden bakılır**
 - **Ortam:** ücretsiz Colab (T4), `notebooks/colab_v2.ipynb`.
 
 **D-009 güncelleme (2026-12-24):** Gradient boosting ayarı: öğrenme hızı .05, l2 = 1, yaprakta en az 100 örnek, 100 tur. Gerekçe: eski ayar (.1, düzenlileştirmesiz) tür başına 1000 örnekte çöktü. Dört eğitim boyutunda da bu ayar kullanılır; ayar doğrulama verisine bakılarak seçildi.
+
+**D-002 güncelleme (2026-12-25):** Colab Pro alındı (ücretsiz ekran kartı hakkı aşama 2'de doldu). Eğitimler T4'te sürdürülür; iş bitince çalışma zamanı silinir (hesaplama birimi harcamasın).
+
+## D-010 — Zayıf sinyal aşamaları (2026-12-25)
+- **Karar:** SNR −30…−10 dB tek veri seti (`--name v2weak`), sonuçlar Drive `rf_v2_weak/`. Önce yalnız tür başına 5000; sonuca göre 2500/1250/625.
+- **Gerekçe:** bu gürültüde çoğu tür büyük olasılıkla ayırt edilemeyecek; öğrenilebilir bir şey görmeden 16 eğitim koşulmaz.
+- **Ne zaman yeniden bakılır:** aşama 5 sonuçlarında; SDR gürültü tabanı öğrenilince SNR aralığı.

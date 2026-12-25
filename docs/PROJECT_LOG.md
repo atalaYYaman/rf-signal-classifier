@@ -225,3 +225,16 @@ SNR dilimleri (−10…+20 dB, 5'er dB):
 - Az veride en çok CNN kaybediyor. Uyarı: tur sayısı her boyutta 15, yani 625'te güncelleme adımı 5000'dekinin 1/8'i; veri etkisi ile adım sayısı etkisi ayrılmadı.
 - Her koşu tek tohum.
 - Sırada: zayıf sinyal aşamaları (5–8).
+
+### 2026-12-25 — Aşama 5: zayıf sinyal (−30…−10 dB, tür başına 5000, Colab T4)
+| Yöntem | doğrulama | test | SNR dilimleri (−30…−10 dB, 3,3'er dB) |
+|---|---|---|---|
+| GB | .126 | .124 | .02 .02 .03 .08 .20 .40 |
+| CNN | .116 | .115 | .02 .02 .03 .07 .20 .36 |
+| RF | .116 | .115 | .02 .02 .03 .08 .18 .37 |
+| Kural ağacı | .027 | .027 | .02 .02 .02 .02 .02 .07 |
+
+- Rastgele tahmin .018. −20 dB altında dört yöntem de rastgeleye yakın (4096 ölçümlük kayıtla).
+- Süreler: veri 303/30/58 sn, özellikler 1102/110/222 sn, CNN 4214 sn.
+- Tür bazında sonuçlar Drive `rf_v2_weak/*.json` içinde; henüz incelenmedi.
+- Aşama 6–8 (2500/1250/625) için karar bekliyor.

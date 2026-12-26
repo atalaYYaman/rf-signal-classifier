@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kayıt uzunluğu hesabı</title>
+<meta name="claude:search" content="Radyo sinyalini daha uzun dinlemenin kaç dB kazandırdığını ve kaça mal olduğunu görsellerle anlatan sayfa. Gürültü, kayıt süresi, tarama süresi ve SNR hesaplayıcıları içerir.">
+<style>
+/* Yerleşim: tek sütun; her bölüm bir soru, bir çizim, birkaç satır hesap. */
+:root{--bg:#EEF0EC;--panel:#FBFCFA;--ink:#18201F;--mut:#55625F;--line:#CBD2CD;--ok:#23705F;--alt:#A8650F;--blue:#2A5698;
+--disp:'Barlow Condensed','Arial Narrow',sans-serif;--body:'Barlow',system-ui,sans-serif;--mono:ui-monospace,Consolas,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16191A;--panel:#202526;--ink:#E8ECE9;--mut:#A3AEAB;--line:#394042;--ok:#5CBFA9;--alt:#E0A146;--blue:#7BA6E8;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16191A;--panel:#202526;--ink:#E8ECE9;--mut:#A3AEAB;--line:#394042;--ok:#5CBFA9;--alt:#E0A146;--blue:#7BA6E8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding:24px 16px 56px}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
+h1,h2{font-family:var(--disp);margin:0;text-wrap:balance;letter-spacing:.02em}
+h1{font-size:40px;line-height:1.05}h2{font-size:26px}
+p{margin:0;max-width:66ch}
+section,header{display:flex;flex-direction:column;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.f{font:500 16px/1.7 var(--mono);border-left:3px solid var(--ok);padding-left:12px;overflow-x:auto;white-space:nowrap}
+.mut{color:var(--mut)}.small{font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--mut);font:12px var(--mono)}
+.fields{display:flex;flex-wrap:wrap;gap:12px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut);flex:1 1 150px}
+input{font:500 16px var(--mono);padding:6px 8px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;width:100%}
+input[type=range]{padding:0;accent-color:var(--ok)}
+input:focus-visible{outline:2px solid var(--ok);outline-offset:1px}
+.key{display:inline-block;width:14px;height:4px;margin:0 6px 0 0;vertical-align:middle}
+output{font:600 22px var(--mono);color:var(--ink)}
+ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:66ch}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
+</head>
+<body>
+<main>
+<header>
+  <h1>Uzun dinlemek ne kazandırır, kaça mal olur?</h1>
+  <ul>
+    <li><b>Kayıt</b>, modelin tek bir karar için baktığı sinyal parçasıdır. N ölçümden oluşur, süresi N ÷ örnekleme hızıdır.</li>
+    <li>4 kat uzun kayıt, zayıf sinyalde yaklaşık <b>3 dB</b> kazandırdı (ölçtük).</li>
+    <li>Dar bantlı sinyalde <b>süzmek</b> daha büyük kazanç sağlar (hesap), ama aynı sayıda ölçüm için <b>daha uzun dinlemek</b> gerekir.</li>
+  </ul>
+</header>
+
+<section>
+  <h2>1. Kayıt nedir?</h2>
+  <div class="panel">
+    <svg id="rec" viewBox="0 0 640 170" role="img" aria-label="Aynı sinyalde 4096 ve 16384 ölçümlük kayıt pencereleri"></svg>
+    <p class="small mut">Sinyal aynı; değişen, karar vermeden önce ne kadarına baktığımız. Her uzunluk için ayrı model eğittik. Sahada 16384'lük modeli kullanacaksanız 16384 ölçüm toplamanız gerekir; daha kısa parça için o uzunlukta eğitilmiş model kullanılır.</p>
+  </div>
+</section>
+
+<section>
+  <h2>2. Neden işe yarıyor?</h2>
+  <p>Önce ölçü birimi. SNR, sinyal gücünün gürültü gücüne oranıdır:</p>
+  <p class="f">SNR (dB) = 10 · log10( S / G )</p>
+  <p class="small mut">+3 dB güç 2 katı, +10 dB 10 katı demektir. −20 dB'de sinyal gürültünün yüzde biri kadardır.</p>
+  <p>En basit soru “burada sinyal var mı?” olsun. N ölçümün gücünün ortalamasını alırız. Gürültü tek başına ortalamada G verir, ama her seferinde biraz oynar. Bu oynama N büyüdükçe daralır:</p>
+  <p class="f">oynama = G / √N &nbsp;&nbsp; sinyalin eklediği = S<br>ayrılma d = S ÷ oynama = √N · SNR</p>
+  <div class="panel">
+    <div class="fields">
+      <label for="n">Ölçüm sayısı: <span id="nv"></span><input id="n" type="range" min="8" max="18" step="1" value="12"></label>
+      <label for="s">SNR: <span id="sv"></span><input id="s" type="range" min="-30" max="-6" step="1" value="-18"></label>
+    </div>
+    <svg id="bells" viewBox="0 0 640 210" role="img" aria-label="Yalnız gürültü ve sinyal artı gürültü için ortalama güç dağılımları"></svg>
+    <p class="small"><span class="key" style="background:var(--mut)"></span>yalnız gürültü <span class="key" style="background:var(--ok);margin-left:12px"></span>sinyal + gürültü. Ayrılma d = <b id="dv"></b>, yanılma olasılığı yaklaşık <b id="pv"></b> (%50 yazı tura demek).</p>
+    <p class="small mut">Sürgüyü sağa çekin: iki tepe inceliyor ve ayrılıyor. Bu yalnız “sinyal var mı” sorusunun basit modeli. 56 türden hangisi olduğunu bulmak daha zordur.</p>
+  </div>
+  <p>Aynı ayrılmayı korumak için gereken SNR, uzunluk arttıkça düşer:</p>
+  <p class="f">gereken SNR (dB) = sabit − 5 · log10(N)<br>N → 4N : −5 · log10(4) = −3,0 dB</p>
+</section>
+
+<section>
+  <h2>3. Neden 6 dB değil?</h2>
+  <div class="panel">
+    <svg id="phasor" viewBox="0 0 640 190" role="img" aria-label="Fazı bilinen sinyalde oklar aynı yönde toplanır, gürültüde rastgele yürür"></svg>
+    <p class="small mut">Her ölçüm bir ok (genlik ve faz). Sinyalin fazı biliniyorsa oklar aynı yöne dizilir: toplam N kat uzar. Gürültü okları rastgele yöne bakar: toplam yalnız √N kat uzar.</p>
+  </div>
+  <p class="f">faz biliniyor: &nbsp;10·log10(N) → 4 kat = 6 dB<br>faz bilinmiyor: 5·log10(N) → 4 kat = 3 dB</p>
+  <p class="small mut">Alıcı, gelen sinyalin fazını, tam frekansını ve gönderilen veriyi bilmiyor. Bu yüzden özelliklerimizin çoğu güçleri ortalıyor. Ölçtüğümüz ≈3 dB bununla uyumlu; bu bir açıklama, ayrı bir deneyle sınamadık.</p>
+</section>
+
+<section>
+  <h2>4. Bizim ölçümümüz</h2>
+  <div class="panel">
+    <svg id="meas" viewBox="0 0 640 270" role="img" aria-label="4096 eğrisi 3 dB sola kaydırılınca 16384 eğrisiyle örtüşüyor"></svg>
+    <p class="small"><span class="key" style="background:var(--mut)"></span>4096 ölçüm <span class="key" style="background:var(--ok);margin-left:12px"></span>16384 ölçüm <span class="key" style="background:var(--alt);margin-left:12px"></span>4096 eğrisi, teorideki 3 dB kadar sola kaydırılmış (kesikli)</p>
+    <p class="small mut">Gradient boosting, 56 tür, tür başına 1250 eğitim örneği. Kesikli çizgi yeşile çok yakın. Ölçüm dilimleri 3,3 dB genişliğinde, yani kazancı bundan daha ince okuyamıyoruz.</p>
+  </div>
+</section>
+
+<section>
+  <h2>5. Pluto ile bir bandı taramak</h2>
+  <div class="panel">
+    <div class="fields">
+      <label for="fs">Örnekleme hızı (milyon ölçüm/sn)<input id="fs" type="number" min="0.52" max="61.44" step="0.1" value="4"></label>
+      <label for="band">Taranacak bant (MHz)<input id="band" type="number" min="1" step="1" value="100"></label>
+      <label for="bw">En dar sinyal genişliği (kHz)<input id="bw" type="number" min="1" step="1" value="200"></label>
+      <label for="tune">Frekans değiştirme (ms)<input id="tune" type="number" min="0" step="0.1" value="1"></label>
+      <label for="occ">Sinyal bulunan adım (%)<input id="occ" type="number" min="0" max="100" step="1" value="10"></label>
+    </div>
+    <div class="scroll"><table id="scan"></table></div>
+    <p class="small mut">Değerler örnektir, kendi sisteminize göre değiştirin. Dinleme süresi N ÷ model hızı; model hızı sinyal genişliğinin 4 katı alınır (6. bölüm). Süzme hesabının süresi dahil değil. Varsayımlar: her adımda bandın %80'i kullanılır; ölçüm başına 4 bayt, USB'den 25 MB/s aktarılır; yalnız sinyal bulunan adımlar sınıflandırılır. Frekans değiştirme süresi sizde ölçülmedi.</p>
+    <p class="small mut">Hesap süresi bizim ölçümümüz: Ryzen 5 3500X, tek çekirdek, Python ile özellik çıkarma. Modelin karar süresi buna dahil değil. Kod hız için henüz iyileştirilmedi.</p>
+  </div>
+  <p class="small">RX ve TX'i birlikte kullanırken: USB 2.0 kesintisiz akışta pratikte saniyede birkaç milyon ölçümle sınırlı (kullanıcı raporlarında yaklaşık 4–7 milyon). Hep aynı dalga yayınlanacaksa TX için <a href="https://pyadi-iio.readthedocs.io/en/latest/buffers/">döngüsel tampon</a> USB'yi RX'e bırakır. Kaynaklar: <a href="https://pysdr.org/content/pluto.html">PySDR Pluto rehberi</a>, <a href="https://rtl-sdr.com/some-further-tests-with-the-adalm-pluto-sdr/">rtl-sdr.com testi</a>.</p>
+</section>
+
+<section>
+  <h2>6. Süzmek: büyük kazanç, uzun dinleme</h2>
+  <p>Gürültü gücü bant genişliğiyle doğru orantılıdır. Geniş yakalamada sinyali bulup çevresini süzer ve hızı düşürürsek gürültünün çoğu gider. Örnek olarak model hızını (fm) sinyal genişliğinin (B) 4 katı alalım:</p>
+  <p class="f">fm = 4 · B<br>kazanç (dB) = 10 · log10( fs / fm )<br>dinleme süresi = N / fm</p>
+  <div class="panel">
+    <svg id="filt" viewBox="0 0 640 150" role="img" aria-label="Geniş banttaki dar sinyalin çevresi süzülünce gürültünün çoğu atılıyor"></svg>
+    <div class="scroll"><table id="gain"></table></div>
+    <p class="small mut">fs = 4 milyon ölçüm/sn için. Kazanç, sinyal gerçekten B genişliğindeyse geçerlidir. Geniş yakalama aynı anda bütün kanalları görür, yani bir adımda birden çok sinyal ayrı ayrı süzülebilir.</p>
+  </div>
+  <p><b>Bir uyarı.</b> Yapay verimizde her tür bandın farklı bir oranını kaplıyor: SSB yaklaşık %2, QPSK ve QAM %10–38, geniş FM yaklaşık yarısı. Gerçek yakalama bu oranlara uymazsa model büyük olasılıkla yanılır (denenmedi). Saykan SDR'ye bağlamadan önce süzme ve hız kuralını belirleyip eğitim verisini ona göre yeniden üretmemiz gerekecek. Sahadaki sıra şöyle olmalı:</p>
+  <p class="f">geniş tara → sinyali bul → süz, hızı düşür → sınıflandır</p>
+</section>
+
+<section>
+  <h2>7. SDR okumasından SNR</h2>
+  <p>Aynı kazanç ve aynı bant genişliğiyle iki güç okuması alın: boş frekans (yalnız gürültü) ve sinyalli frekans.</p>
+  <p class="f">SNR = 10 · log10( 10^((P_toplam − P_gürültü)/10) − 1 )</p>
+  <div class="panel">
+    <div class="fields">
+      <label for="pn">Yalnız gürültü okuması (dB)<input id="pn" type="number" step="0.1" value="-45"></label>
+      <label for="pt">Sinyalli okuma (dB)<input id="pt" type="number" step="0.1" value="-44"></label>
+    </div>
+    <p>SNR: <output id="snrout"></output></p>
+    <p class="small mut">Kutulardaki sayılar örnek. −20 dB SNR'da iki okuma arasında yalnız 0,04 dB fark olur; bunu görmek için uzun süre ortalama almak gerekir.</p>
+  </div>
+</section>
+
+<section>
+  <h2>8. Sıradaki test</h2>
+  <div class="panel scroll"><table>
+    <tr><th>Koşu</th><th>Ne soruyoruz?</th><th>Beklentimiz (tahmin)</th></tr>
+    <tr><td>2048, zayıf</td><td>Daha kısa dinlersek ne kaybederiz?</td><td>4096 eğrisinden yaklaşık 1,5 dB geride</td></tr>
+    <tr><td>65536, zayıf</td><td>3 dB kuralı devam ediyor mu?</td><td>16384 eğrisinden yaklaşık 3 dB ileride</td></tr>
+    <tr><td>16384, normal</td><td>QAM ve PSK karışıklığı azalıyor mu?</td><td>Artış beklenir; ne kadar olduğunu bilmiyoruz</td></tr>
+  </table></div>
+  <p class="small mut">Yalnız gradient boosting, tür başına 625 eğitim örneği. GPU gerekmez.</p>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (v, d = 1) => (Number(v.toFixed(d)) === 0 ? 0 : v).toFixed(d).replace(".", ",").replace("-", "−");
+const line = (pts, color, extra = "") => `<polyline fill="none" stroke="var(--${color})" stroke-width="3" ${extra} points="${pts.map(p => p.join(",")).join(" ")}"/>`;
+const text = (x, y, s, anchor = "middle") => `<text x="${x}" y="${y}" text-anchor="${anchor}">${s}</text>`;
+let seed = 7;
+const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+/* 1. kayıt pencereleri */
+(() => {
+  const pts = [];
+  for (let x = 20; x <= 620; x += 3) pts.push([x, 70 + 18 * Math.sin(x / 9) + 30 * (rnd() - .5)]);
+  const box = (x, w, y, h, c, label) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="var(--${c})" stroke-width="2"/>` + text(x + w / 2, y + h + 16, label);
+  $("rec").innerHTML = line(pts, "mut", 'style="stroke-width:1.5"') + box(20, 150, 30, 80, "alt", "4096 ölçüm") + box(20, 600, 20, 120, "ok", "") + text(400, 158, "16384 ölçüm (4 kat süre)");
+})();
+
+/* 2. iki çan */
+function erfc(x) {
+  const z = Math.abs(x), t = 1 / (1 + .5 * z);
+  const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (.37409196 + t * (.09678418 + t * (-.18628806 + t * (.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-.82215223 + t * .17087277)))))))));
+  return x >= 0 ? r : 2 - r;
+}
+function bells() {
+  const N = 2 ** +$("n").value, db = +$("s").value, snr = 10 ** (db / 10);
+  const m0 = 1, m1 = 1 + snr, s0 = 1 / Math.sqrt(N), s1 = m1 / Math.sqrt(N);
+  const lo = m0 - 4 * s0, hi = m1 + 4 * s1, X = v => 20 + (v - lo) / (hi - lo) * 600;
+  const curve = (m, s) => Array.from({length: 241}, (_, i) => { const v = lo + (hi - lo) * i / 240; return [X(v), 180 - 150 * (s0 / s) * Math.exp(-.5 * ((v - m) / s) ** 2)]; });
+  $("bells").innerHTML = `<line x1="20" x2="620" y1="180" y2="180" stroke="var(--line)"/>` + line(curve(m0, s0), "mut") + line(curve(m1, s1), "ok") + text(320, 203, "kayıttaki ortalama güç");
+  $("nv").textContent = N.toLocaleString("tr-TR");
+  $("sv").textContent = fmt(db, 0) + " dB";
+  $("dv").textContent = fmt(snr * Math.sqrt(N), 1);
+  const p = 50 * erfc((m1 - m0) / (s0 + s1) / Math.SQRT2);
+  $("pv").textContent = p < .1 ? "%0,1'den az" : "%" + fmt(p, 1);
+}
+
+/* 3. oklar */
+(() => {
+  const arrow = (x1, y1, x2, y2, c) => {
+    const a = Math.atan2(y2 - y1, x2 - x1), h = 6;
+    return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--${c})" stroke-width="2"/><polygon fill="var(--${c})" points="${x2},${y2} ${x2 - h * Math.cos(a - .5)},${y2 - h * Math.sin(a - .5)} ${x2 - h * Math.cos(a + .5)},${y2 - h * Math.sin(a + .5)}"/>`;
+  };
+  let s = text(170, 20, "sinyal: 16 ok aynı yönde") + text(480, 20, "gürültü: 16 ok rastgele");
+  for (let i = 0; i < 16; i++) s += arrow(42 + i * 16, 100, 58 + i * 16, 100, "ok");
+  s += text(170, 130, "toplam = 16 adım");
+  seed = 11;
+  let x = 480, y = 100;
+  for (let i = 0; i < 16; i++) { const a = rnd() * 2 * Math.PI, nx = x + 16 * Math.cos(a), ny = y + 16 * Math.sin(a); s += arrow(x, y, nx, ny, "mut"); x = nx; y = ny; }
+  s += arrow(480, 100, x, y, "alt") + text(480, 184, "toplam ≈ √16 = 4 adım (ortalama olarak)");
+  $("phasor").innerHTML = s;
+})();
+
+/* 4. ölçüm */
+(() => {
+  const X = db => 50 + (db + 32) * 26, Y = v => 230 - v * 3.5;
+  const centers = [-28.33, -25, -21.67, -18.33, -15, -11.67];
+  const a = [2, 2, 3, 7, 18, 36], b = [2, 3, 7, 18, 36, 55];
+  const pts = (v, d = 0) => v.map((y, i) => [X(centers[i] - d), Y(y)]);
+  let s = [0, 20, 40, 60].map(v => `<line x1="50" x2="620" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>` + text(44, Y(v) + 4, "%" + v, "end")).join("");
+  s += [-30, -25, -20, -15, -10].map(db => text(X(db), 250, fmt(db, 0))).join("") + text(335, 268, "SNR (dB)");
+  s += line(pts(a), "mut") + line(pts(b), "ok") + line(pts(a, 3.01), "alt", 'stroke-dasharray="7 5"');
+  s += pts(a).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--mut)"/>`).join("") + pts(b).map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--ok)"/>`).join("");
+  $("meas").innerHTML = s;
+})();
+
+/* 5. tarama */
+const COMPUTE_MS = {2048: 3.9, 4096: 6.2, 16384: 21.3, 65536: 105};
+const GAIN = {2048: "−1,5 dB (tahmin)", 4096: "0 dB (başlangıç)", 16384: "+3 dB (ölçüldü)", 65536: "+6 dB (tahmin)"};
+function scan() {
+  const fs = +$("fs").value, band = +$("band").value, bw = +$("bw").value, tune = +$("tune").value, occ = +$("occ").value / 100;
+  if (!(fs > 0 && band > 0 && bw > 0)) { $("scan").innerHTML = "<tr><td>Hız, bant ve sinyal genişliği sıfırdan büyük olmalı.</td></tr>"; return; }
+  const fm = Math.min(fs, 4 * bw / 1000);
+  const steps = Math.ceil(band / (.8 * fs));
+  const rows = Object.keys(COMPUTE_MS).map(k => {
+    const N = +k, rec = N / (fm * 1000), usb = 4 * rec * fs * 1000 / 25000;
+    const total = steps * (tune + rec + usb) + steps * occ * COMPUTE_MS[k];
+    return `<tr><td>${N.toLocaleString("tr-TR")}</td><td>${fmt(rec, rec < 10 ? 2 : 0)} ms</td><td>${fmt(COMPUTE_MS[k])} ms</td><td><b>${total < 1000 ? fmt(total, 0) + " ms" : fmt(total / 1000, 1) + " sn"}</b></td><td>${GAIN[k]}</td></tr>`;
+  });
+  $("scan").innerHTML = `<tr><th>Ölçüm</th><th>Dinleme</th><th>Hesap</th><th>Tüm bant (${steps} adım)</th><th>Kazanç</th></tr>` + rows.join("");
+}
+
+/* 6. süzme */
+(() => {
+  seed = 23;
+  const pts = [];
+  for (let x = 20; x <= 620; x += 4) pts.push([x, (Math.abs(x - 420) < 14 ? 40 : 100) + 16 * (rnd() - .5)]);
+  $("filt").innerHTML = `<rect x="400" y="20" width="40" height="100" fill="var(--ok)" opacity=".18"/>` + line(pts, "mut", 'style="stroke-width:1.5"') + text(420, 14, "tutulan bant B") + text(200, 135, "atılan gürültü") + text(530, 135, "atılan gürültü") + text(320, 148, "← toplam bant fs →");
+  const rows = [["12,5 kHz (dar bant telsiz)", 12.5e3], ["200 kHz (FM yayını)", 200e3], ["1 MHz", 1e6]];
+  const ms = t => fmt(t, t < 10 ? 1 : 0) + " ms";
+  $("gain").innerHTML = "<tr><th>Sinyal genişliği</th><th>Model hızı</th><th>Süzme kazancı</th><th>4096 ölçüm</th><th>16384 ölçüm</th></tr>" + rows.map(([n, B]) => {
+    const fm = 4 * B;
+    return `<tr><td>${n}</td><td>${fm < 1e6 ? fmt(fm / 1e3, 0) + " bin/sn" : fmt(fm / 1e6, 0) + " milyon/sn"}</td><td>${fmt(10 * Math.log10(4e6 / fm), 0)} dB</td><td>${ms(4096 / fm * 1000)}</td><td>${ms(16384 / fm * 1000)}</td></tr>`;
+  }).join("");
+})();
+
+/* 7. SNR */
+function snrCalc() {
+  const d = +$("pt").value - +$("pn").value;
+  $("snrout").textContent = d > 0 ? fmt(10 * Math.log10(10 ** (d / 10) - 1)) + " dB" : "sinyal gürültüden ayrılamıyor";
+}
+
+for (const [ids, fn] of [[["n", "s"], bells], [["fs", "band", "bw", "tune", "occ"], scan], [["pn", "pt"], snrCalc]]) {
+  ids.forEach(id => $(id).addEventListener("input", fn));
+  fn();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

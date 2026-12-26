@@ -53,7 +53,7 @@ svg text{fill:var(--mut);font:12px var(--mono)}
 <section>
   <h2>Arka planda ne oluyor?</h2>
   <div class="pipe">
-    <div><h3>1. Sinyal üret</h3><p class="small">Python seçilen türden 4096 ölçümlük bir parça üretir. Frekans, hız ve faz her seferinde rastgele.</p></div>
+    <div><h3>1. Sinyal üret</h3><p class="small">Python seçilen türden 4096 ölçümlük (uzun kayıt deneyinde 16384) bir parça üretir. Frekans, hız ve faz her seferinde rastgele.</p></div>
     <div><h3>2. Boz</h3><p class="small">Yansıma, frekans ve zamanlama kayması, faz gürültüsü, I/Q dengesizliği.</p></div>
     <div><h3>3. Gürültü ekle</h3><p class="small">SNR rastgele seçilir: aşama 1–4'te −10 ile +20 dB, aşama 5'te −30 ile −10 dB. Düşük dB, daha çok gürültü.</p></div>
     <div><h3>4. Üçe ayır</h3><p class="small">Eğitim, doğrulama, test. Test parçalarını model eğitimde hiç görmez.</p></div>
@@ -81,6 +81,12 @@ svg text{fill:var(--mut);font:12px var(--mono)}
   <h2>Gürültüye göre doğruluk</h2>
   <p class="small mut" style="margin-bottom:8px">56 tür, tür başına 5000. İki ayrı eğitim: −10 dB'nin solu aşama 5, sağı aşama 1. Her model yalnız kendi aralığında eğitildi ve test edildi.</p>
   <div class="panel"><svg id="snr" viewBox="0 0 640 300" role="img" aria-label="SNR aralığına göre dört yöntemin test doğruluğu"></svg></div>
+</section>
+
+<section>
+  <h2>Daha uzun dinlemek ne kazandırıyor?</h2>
+  <p class="small mut" style="margin-bottom:8px">56 tür, tür başına 1250. Hücreler test doğruluğu (%), sütunlar SNR dilimi (dB). 16384'lük satırlar, 4096'lık satırların yaklaşık bir sütun soldan başlayan hali. Her uzunluk için ayrı model eğitildi.</p>
+  <div class="panel scroll"><table id="long" class="num"></table></div>
 </section>
 
 <section>
@@ -113,7 +119,7 @@ const DATA = {
   updated: "25 Aralık 2026",
   tiles: [
     ["En iyi doğruluk", "%86,4", "GB, 56 tür, −10…+20 dB"],
-    ["Zayıf sinyalde", "%12,4", "GB, −30…−10 dB; rastgele %1,8"],
+    ["Zayıf sinyalde", "%19,9", "GB, −30…−10 dB, uzun kayıt; kısa kayıtta %11,2"],
     ["625 örnekle", "%83,4", "GB; CNN %78,6'ya düştü"],
     ["Gerçek kayıt testi", "Yok", "tüm sonuçlar sentetik veride"]
   ],
@@ -130,19 +136,21 @@ const DATA = {
     {t:"Aşama 3: 56 tür, tür başına 1250 örnek", d:"24–25 Aralık", chg:"Aynı test verisi, dörtte bir eğitim.", bars:[["Kural ağacı","mut",34.1],["Gradient boosting","ok",84.9],["RF","rf",83.2],["CNN","cnn",81.8]], learn:"5000'e göre kayıp: GB 1,5, RF 2,3, CNN 4,2 puan."},
     {t:"Aşama 4: 56 tür, tür başına 625 örnek", d:"24–25 Aralık", chg:"Aynı test verisi, sekizde bir eğitim.", bars:[["Kural ağacı","mut",34.3],["Gradient boosting","ok",83.4],["RF","rf",81.7],["CNN","cnn",78.6]], learn:"8 kat az veriyle kayıp: GB 3,0, RF 3,8, CNN 7,4 puan. CNN'de tur sayısı sabit (15) olduğu için burada 8 kat az güncelleme adımı da aldı; düşüşün ne kadarı bundan, ölçülmedi."},
     {t:"Aşama 5: zayıf sinyal, tür başına 5000", d:"25 Aralık", chg:"SNR −30…−10 dB, aynı dört yöntem, 56.000 test parçası.", bars:[["Kural ağacı","mut",2.7],["Gradient boosting","ok",12.4],["RF","rf",11.5],["CNN","cnn",11.5]], learn:"−20 dB altında dört yöntem de rastgele tahmine yakın (%2–3). −13…−10 dB diliminde GB %40, RF %37, CNN %36."},
-    {t:"Uzun kayıt deneyi: 4096 ↔ 16384 ölçüm", todo:true, chg:"SNR −30…−10 dB, tür başına 1250, aynı dört yöntem. Aşama 6–8 ayrıca koşulmayacak.", learn:"Hazırlandı, Colab'de çalıştırılacak."},
-    {t:"En son: çözümler, gerçek kayıtlar, Saykan SDR", todo:true, chg:"Bütün ölçümler bittikten sonra yön seçilecek.", learn:"Sentetik sonuçların gerçekte düşmesi beklenir."}
+    {t:"Uzun kayıt deneyi: 4096 ↔ 16384 ölçüm", d:"25 Aralık", chg:"SNR −30…−10 dB, tür başına 1250, aynı dört yöntem, 4 kat uzun parça. Aşama 6–8 ayrıca koşulmadı.", bars:[["Kural, 4096","mut",2.7],["Kural, 16384","mut",3.7],["GB, 4096","ok",11.2],["GB, 16384","ok",19.9],["RF, 4096","rf",10.5],["RF, 16384","rf",19.2],["CNN, 4096","cnn",6.9],["CNN, 16384","cnn",10.4]], learn:"GB ve RF eğrisi yaklaşık bir dilim (3,3 dB) sola kaydı: 4 kat uzun kayıt ≈ 3 dB kazanç. 4096'da 4 kat fazla eğitim verisi GB'ye yalnız 1,2 puan getirmişti (11,2 → 12,4)."},
+    {t:"Kayıt uzunluğu testi: 2048 → 65536", todo:true, chg:"GB, tür başına 625. Zayıf sinyalde dört uzunluk; normal sinyalde 16384 ile QAM/PSK karışıklığı.", learn:"Hazırlandı, Colab'de çalıştırılacak. Tahmin: her 4 kat uzunluk ≈ 3 dB."},
+    {t:"En son: çözümler, gerçek kayıtlar, Saykan SDR", todo:true, chg:"Planlanan ölçümler bitti; sırada yön seçimi.", learn:"Sentetik sonuçların gerçekte düşmesi beklenir."}
   ],
   sizes:[["Yöntem","5000","2500","1250","625"],["Gradient boosting","%86,4","%85,7","%84,9","%83,4"],["CNN","%86,0","%84,3","%81,8","%78,6"],["RF","%85,5","%84,4","%83,2","%81,7"],["Kural ağacı","%33,1","%33,5","%34,1","%34,3"]],
   snr:[
     {from:-30, to:-10, rules:[2,2,2,2,2,7], gb:[2,2,3,8,20,40], rf:[2,2,3,8,18,37], cnn:[2,2,3,7,20,36]},
     {from:-10, to:20, rules:[9,21,28,43,49,48], gb:[64,81,89,94,96,96], rf:[62,79,88,93,95,96], cnn:[63,83,91,92,93,93]}
   ],
+  long:[["Yöntem, parça","−30…−27","−27…−23","−23…−20","−20…−17","−17…−13","−13…−10"],["GB, 4096","2","2","3","7","18","36"],["GB, 16384","2","3","7","18","36","55"],["RF, 4096","2","2","3","6","17","34"],["RF, 16384","2","3","7","17","35","53"],["CNN, 4096","2","2","2","4","10","21"],["CNN, 16384","2","2","3","8","18","30"],["Kural, 4096","2","2","2","2","2","6"],["Kural, 16384","2","2","2","2","4","11"]],
   weak:[["Tür","GB","RF","CNN"],["impulse (ani darbeler)","47 / 23","45 / 29","43 / 38"],["rpulse (düz radar darbesi)","30 / 36","31 / 35","24 / 37"],["agile (frekans atlayan darbe)","29 / 28","29 / 28","35 / 43"],["psk31","27 / 30","29 / 29","23 / 14"],["jsweep (süpürmeli karıştırıcı)","22 / 16","23 / 16","28 / 19"],["ssb","19 / 25","20 / 26","19 / 22"],["pam (darbe genliği)","16 / 23","17 / 23","19 / 13"],["fmcw (süpürmeli radar)","17 / 14","18 / 12","20 / 10"]],
   classes:[["qam64",28,29,34],["qam256",39,40,33],["qam16",40,40,45],["pi4",47,48,41],["qpsk",51,51,38],["apsk",54,52,56],["psk8",63,61,33],["oqpsk",67,69,72]],
-  params:[["Ayar (56 türlü yarış)","Değer"],["Sinyal parçası","4096 ölçüm (I ve Q)"],["Gürültü (SNR)","aşama 1–4: −10…+20 dB; aşama 5: −30…−10 dB; eşit dağılımlı"],["Bozulmalar","0–3 yansıma, ±%2 zamanlama, ±0,03 frekans kayması, faz gürültüsü, ±1 dB ve ±5° I/Q"],
+  params:[["Ayar (56 türlü yarış)","Değer"],["Sinyal parçası","4096 ölçüm (I ve Q); uzun kayıt deneyinde ayrıca 16384"],["Gürültü (SNR)","aşama 1–4: −10…+20 dB; aşama 5 ve uzun kayıt: −30…−10 dB; eşit dağılımlı"],["Bozulmalar","0–3 yansıma, ±%2 zamanlama, ±0,03 frekans kayması, faz gürültüsü, ±1 dB ve ±5° I/Q"],
     ["CNN","6 katman bloğu, taban genişlik 48, 15 tur, 256'lık gruplar, Adam 0,002"],["RF","100 karar ağacı, yaprakta en az 5 örnek"],["Gradient boosting","100 tur, öğrenme hızı 0,05, L2=1, yaprakta en az 100 örnek"],["Kural ağacı","şemadaki yapı, düğümlerde veriden öğrenilen eşikler"]],
-  splits:[["Deney","Tür","Eğitim / tür","Doğrulama / tür","Test / tür","Toplam test"],["Ders 4–7","10","1500 (veri deneyinde 6000)","200","300","3000"],["Ders 8","14","1500 ve 6000","200","300","4200"],["Aşama 1–4","56","5000, 2500, 1250, 625","500","1000","56.000"],["Aşama 5","56","5000","500","1000","56.000"]]
+  splits:[["Deney","Tür","Eğitim / tür","Doğrulama / tür","Test / tür","Toplam test"],["Ders 4–7","10","1500 (veri deneyinde 6000)","200","300","3000"],["Ders 8","14","1500 ve 6000","200","300","4200"],["Aşama 1–4","56","5000, 2500, 1250, 625","500","1000","56.000"],["Aşama 5","56","5000","500","1000","56.000"],["Uzun kayıt, 4096","56","1250","500","1000","56.000"],["Uzun kayıt, 16384","56","1250","250","500","28.000"]]
 };
 
 const $ = id => document.getElementById(id);
@@ -155,6 +163,7 @@ $("timeline").innerHTML = DATA.timeline.map(s => `<li class="${s.todo ? "todo" :
 $("classes").innerHTML = DATA.classes.map(([n,g,r,c]) => `<div>${bar(n,"ok",g)}${bar("","rf",r)}${bar("","cnn",c)}</div>`).join("");
 const table = rows => rows.map((r,i) => `<tr>${r.map(c => i ? `<td>${c}</td>` : `<th>${c}</th>`).join("")}</tr>`).join("");
 $("sizes").innerHTML = table(DATA.sizes);
+$("long").innerHTML = table(DATA.long);
 $("weak").innerHTML = table(DATA.weak);
 $("params").innerHTML = table(DATA.params);
 $("splits").innerHTML = table(DATA.splits);

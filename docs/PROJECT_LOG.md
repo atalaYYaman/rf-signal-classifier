@@ -260,3 +260,25 @@ SNR dilimleri (−10…+20 dB, 5'er dB):
 - `signals_v2.set_length` ve `dataset_v2.py --length`. 4096'lık veri değişiklik öncesiyle birebir aynı (tüm bölmeler, tür başına 20/5/5 örnekle karşılaştırıldı).
 - 16384'te dört yöntem yerelde küçük veriyle uçtan uca çalıştı. CNN'in geri yayılım için sakladığı bellek 256'lık grupta ~8,9 GiB (T4 sınırının altında, T4'te denenmedi).
 - Colab hücresi not defterinde; henüz çalıştırılmadı.
+
+### 2026-12-25 — Uzun kayıt deneyi sonuçları (−30…−10 dB, tür başına 1250)
+| Yöntem | 4096 test | 16384 test | 6 SNR dilimi, 4096 | 6 SNR dilimi, 16384 |
+|---|---|---|---|---|
+| GB | %11,2 | %19,9 | .02 .02 .03 .07 .18 .36 | .02 .03 .07 .18 .36 .55 |
+| RF | %10,5 | %19,2 | .02 .02 .03 .06 .17 .34 | .02 .03 .07 .17 .35 .53 |
+| CNN | %6,9 | %10,4 | .02 .02 .02 .04 .10 .21 | .02 .02 .03 .08 .18 .30 |
+| Kural | %2,7 | %3,7 | .02 .02 .02 .02 .02 .06 | .02 .02 .02 .02 .04 .11 |
+
+- Dilim genişliği 3,3 dB. GB ve RF'nin 16384 eğrisi 4096'nınkine göre yaklaşık bir dilim sola kaymış: 4 kat uzun kayıt ≈ 3 dB. CNN'de kayma daha az (dilimler arası ara değerle yaklaşık 2–2,5 dB).
+- Yorum (ayrıca sınanmadı): en iyi durum olan 6 dB yerine ≈3 dB çıkması eş-fazsız biriktirmeyle uyumlu.
+- Veri miktarı ile karşılaştırma (4096, aynı test verisi): 1250 → 5000 örnek GB'yi 11,2 → 12,4 yaptı; kayıt uzunluğu 4 kat olunca 11,2 → 19,9.
+- CNN 1250 örnekle geride (5000'de %11,5, 1250'de %6,9). 16384'te doğrulama son turlarda hâlâ oynuyordu (.104 .079 .103 .110).
+- 16384 test kümesi ayrı ve tür başına 500 (4096'da 1000).
+- Süreler (T4): CNN 996 / 3627 sn; 16384 özellikleri 1783 + 363 + 725 sn.
+
+### 2026-12-26 — Kayıt uzunluğu hesapları ve yeni test hazırlığı (D-012)
+- Görselli hesap sayfası: `docs/explain/record_length.html`, https://claude.ai/artifact/Ea9LyXDPzaJFdC3GCpXbno (özel).
+- Özellik hesabı süresi (Ryzen 5 3500X, tek çekirdek, 3 tekrarın ortancası): 2048: 3,9 ms; 4096: 6,2 ms; 16384: 21,3 ms; 65536: ≈105 ms. Tipik Pluto hızında geniş sinyal için hesap, dinlemeden uzun sürüyor.
+- Üretici ve özellikler 2048 ve 65536'da hatasız, değerler sonlu.
+- Yeni hücre not defterinde; küçük veriyle yerelde uçtan uca çalıştı, parçalı/yarıdan devam eden özellik hesabı tek seferlikle birebir aynı. Colab'e özel satırlar yerelde denenmedi. Colab'de henüz çalıştırılmadı.
+- Hücre yalnız GitHub'daki mevcut kodu kullanıyor; push gerektirmiyor.

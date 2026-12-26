@@ -123,4 +123,11 @@ Format: **Karar → Gerekçe → Ne zaman yeniden bakılır**
 - **Karar:** zayıf sinyalde 2500/1250/625 aşamaları ayrıca koşulmaz. Yerine kayıt uzunluğu deneyi: 4096 ↔ 16384 ölçüm, SNR −30…−10 dB, tür başına 1250, aynı dört yöntem ve ayarlar (`data/v2weak16k`, Drive `rf_v2_weak16k/`). 4096'lık 1250 koşusu atlanan aşama 7'nin kendisidir.
 - **Gerekçe:** 5000 örnekle en iyi %12; daha az veriyle artması beklenmez. 4 kat uzun kayıt en iyi ihtimalle 10·log10(4) = 6 dB kazandırır; −40 dB hedefinin mesafesini gösterir.
 - **Sınırlar:** her uzunluk için ayrı model; CNN mimarisi değiştirilmedi (ortalama/en büyük özetlemesi uzun kayıttan tam yararlanamayabilir); `impulse` darbe sayısı uzunlukla ölçeklendi; faz gürültüsü uzun kayıtta daha çok birikir; 16384'te doğrulama 250, test 500/tür.
-- **Ne zaman yeniden bakılır:** sonuçlar gelince; SDR gürültü tabanı öğrenilince.
+- **Sonuç (2026-12-25):** 4096 → 16384: GB %11,2 → %19,9, RF %10,5 → %19,2, CNN %6,9 → %10,4, kural %2,7 → %3,7. GB/RF eğrisi ≈3 dB (bir dilim) kaydı; 6 dB'lik en iyi duruma ulaşılmadı. Ayrıntı: PROJECT_LOG.
+- **Ne zaman yeniden bakılır:** SDR gürültü tabanı ve örnekleme hızı öğrenilince (16384 ölçümün kaç saniye ettiği hıza bağlı).
+
+## D-012 — Kayıt uzunluğu testi (2026-12-26)
+- **Karar:** yalnız GB, tür başına 625. Zayıf sinyalde (−30…−10 dB) 2048 / 4096 / 16384 / 65536 ölçüm; normal sinyalde (−10…+20 dB) 16384 ölçüm, 4096 karşılığı aşama 4 sonucu. Not defterindeki hücre; özellikler parça parça Drive'a yazılır.
+- **Gerekçe:** hedef bandı hızlı taramak, yani kayıt uzunluğu ile süre arasındaki ödünleşim; 3 dB kuralının sürüp sürmediği; QAM/PSK karışıklığının uzun kayıtla azalıp azalmadığı. GB en iyi yöntem ve GPU istemiyor.
+- **Koşmadan önceki tahmin:** 2048 eğrisi 4096'dan ≈1,5 dB geride; 65536 eğrisi 16384'ten ≈3 dB ileride; QAM/PSK'de artış (miktarı bilinmiyor).
+- **Açık konu (karar verilmedi):** yapay veride zaman ölçekleri sıkıştırılmış, her tür bandın farklı bir oranını kaplıyor. SDR'ye bağlamadan önce süzme ve örnekleme hızı kuralı belirlenip veri ona göre yeniden üretilmeli. Hesaplar: `docs/explain/record_length.html`.

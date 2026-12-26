@@ -282,3 +282,10 @@ SNR dilimleri (−10…+20 dB, 5'er dB):
 - Üretici ve özellikler 2048 ve 65536'da hatasız, değerler sonlu.
 - Yeni hücre not defterinde; küçük veriyle yerelde uçtan uca çalıştı, parçalı/yarıdan devam eden özellik hesabı tek seferlikle birebir aynı. Colab'e özel satırlar yerelde denenmedi. Colab'de henüz çalıştırılmadı.
 - Hücre yalnız GitHub'daki mevcut kodu kullanıyor; push gerektirmiyor.
+
+### 2026-12-26 — Kayıt uzunluğu testi sonuçları (D-012)
+- Colab'de tamamlandı (8 çekirdek). GB, tür başına 625.
+- Zayıf sinyal (−30…−10 dB), 2048/4096/16384/65536: %6,9 / %10,4 / %18,7 / %27,7.
+- Normal sinyal (−10…+20 dB), 4096 → 16384: %83,4 → %87,6. qam64 30→38, qam256 35→39, qam16 40→49, pi4 45→50, qpsk 42→45, apsk 48→63, psk8 60→68, oqpsk 62→79.
+- Yaklaşık her 4 kat uzunluk 3 dB. Kanvas ve hesap sayfası güncellendi.
+- Sıradaki: süzme ve örnekleme hızı kuralı (ilgilenilen en dar ve en geniş sinyal genişliği gerekiyor).

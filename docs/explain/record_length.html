@@ -43,7 +43,7 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-wid
   <h1>Uzun dinlemek ne kazandırır, kaça mal olur?</h1>
   <ul>
     <li><b>Kayıt</b>, modelin tek bir karar için baktığı sinyal parçasıdır. N ölçümden oluşur, süresi N ÷ örnekleme hızıdır.</li>
-    <li>4 kat uzun kayıt, zayıf sinyalde yaklaşık <b>3 dB</b> kazandırdı (ölçtük).</li>
+    <li>4 kat uzun kayıt, zayıf sinyalde yaklaşık <b>3 dB</b> kazandırdı; 2048'den 65536'ya kadar ölçtük.</li>
     <li>Dar bantlı sinyalde <b>süzmek</b> daha büyük kazanç sağlar (hesap), ama aynı sayıda ölçüm için <b>daha uzun dinlemek</b> gerekir.</li>
   </ul>
 </header>
@@ -140,14 +140,16 @@ ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-wid
 </section>
 
 <section>
-  <h2>8. Sıradaki test</h2>
+  <h2>8. Dört uzunluğun ölçümü</h2>
   <div class="panel scroll"><table>
-    <tr><th>Koşu</th><th>Ne soruyoruz?</th><th>Beklentimiz (tahmin)</th></tr>
-    <tr><td>2048, zayıf</td><td>Daha kısa dinlersek ne kaybederiz?</td><td>4096 eğrisinden yaklaşık 1,5 dB geride</td></tr>
-    <tr><td>65536, zayıf</td><td>3 dB kuralı devam ediyor mu?</td><td>16384 eğrisinden yaklaşık 3 dB ileride</td></tr>
-    <tr><td>16384, normal</td><td>QAM ve PSK karışıklığı azalıyor mu?</td><td>Artış beklenir; ne kadar olduğunu bilmiyoruz</td></tr>
+    <tr><th>Ölçüm</th><th>Doğruluk, −30…−10 dB</th><th>Önceki uzunluğa göre kazanç</th><th>Tahminimiz neydi?</th></tr>
+    <tr><td>2048</td><td>%6,9</td><td>başlangıç</td><td></td></tr>
+    <tr><td>4096</td><td>%10,4</td><td>≈ 2 dB (2 kat uzun)</td><td>1,5 dB</td></tr>
+    <tr><td>16384</td><td>%18,7</td><td>≈ 3,3 dB (4 kat uzun)</td><td>3 dB</td></tr>
+    <tr><td>65536</td><td>%27,7</td><td>≈ 2,8 dB (4 kat uzun)</td><td>3 dB</td></tr>
   </table></div>
-  <p class="small mut">Yalnız gradient boosting, tür başına 625 eğitim örneği. GPU gerekmez.</p>
+  <p class="small">Normal sinyalde (−10…+20 dB) 4096 → 16384: toplam doğruluk %83,4 → %87,6; qam64 %30 → %38, qam256 %35 → %39, qam16 %40 → %49. Karışıklık azaldı ama bitmedi.</p>
+  <p class="small mut">Gradient boosting, 56 tür, tür başına 625 eğitim örneği, yapay veri.</p>
 </section>
 </main>
 
@@ -217,7 +219,7 @@ function bells() {
 
 /* 5. tarama */
 const COMPUTE_MS = {2048: 3.9, 4096: 6.2, 16384: 21.3, 65536: 105};
-const GAIN = {2048: "−1,5 dB (tahmin)", 4096: "0 dB (başlangıç)", 16384: "+3 dB (ölçüldü)", 65536: "+6 dB (tahmin)"};
+const GAIN = {2048: "≈ −2 dB", 4096: "0 dB (başlangıç)", 16384: "≈ +3 dB", 65536: "≈ +6 dB"};
 function scan() {
   const fs = +$("fs").value, band = +$("band").value, bw = +$("bw").value, tune = +$("tune").value, occ = +$("occ").value / 100;
   if (!(fs > 0 && band > 0 && bw > 0)) { $("scan").innerHTML = "<tr><td>Hız, bant ve sinyal genişliği sıfırdan büyük olmalı.</td></tr>"; return; }

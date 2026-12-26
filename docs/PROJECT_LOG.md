@@ -295,3 +295,9 @@ SNR dilimleri (−10…+20 dB, 5'er dB):
 - Yerel deneme (GB, tür başına 300): v2 %81,6, v3 %73,9. En çok düşenler: isb 93→61, cquam 75→46, fbmc 91→63, jnoise 73→47, am 59→35. vsb 72→89.
 - Yorum (ayrıca sınanmadı): eski veride bant genişliği farkı türü ele veriyordu.
 - Not defterine v3 hücresi eklendi (625/tür, 4096 ve 16384, normal ve zayıf); küçük veriyle yerelde çalıştı. Colab'de çalıştırılmadı.
+
+### 2026-12-26 — Süzülmüş veri, Colab sonucu (D-013)
+- GB, tür başına 625. Normal (−10…+20 dB) 4096/16384: %76,7 / %81,5. Zayıf (−30…−10 dB): %9,4 / %16,2.
+- Bulma %, 4096→16384 (normal): psk31 97→100, bpsk 82→90, nbfm 87→92, wbfm 67→76, qpsk 32→37, psk8 52→60, qam16 30→33, qam64 26→28, qam256 28→33.
+- En çok karışan (16384): cquam→tone 31, am→cquam 30, qam64↔qam256 29/25, tone→cquam 24, qpsk→pi4 23, am→tone 22.
+- Yerel kontrol: AM'de gücün ortanca %94'ü taşıyıcıda; v3'te AM kayıtlarının ≈%30'unda yan bantlar kesiliyor. Karışıklığın bundan olduğu henüz sınanmadı.

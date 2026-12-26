@@ -141,4 +141,5 @@ Format: **Karar → Gerekçe → Ne zaman yeniden bakılır**
 - **B'nin modele ek bilgi olması:** ertelendi; uydurma kHz değerleriyle eğitmek modele sahte ipucu verebilir, önce B'siz ölçülecek.
 - **Küçük yerel deneme (GB, tür başına 300, test 150, 4096, −10…+20 dB):** v2 %81,6 → v3 %73,9.
 - **Colab sonucu (GB, tür başına 625):** normal (−10…+20 dB) 4096/16384 = %76,7 / %81,5; zayıf (−30…−10 dB) %9,4 / %16,2.
-- **Kusur:** v3 genişliği %99 güçle ölçüyor; AM'de gücün çoğu taşıyıcıda olduğu için genişlik küçük çıkıyor ve kayıtların ≈%30'unda (cquam ≈%9) yan bantlar süzmede kesiliyor. Sahadaki B ölçümü için de geçerli. Düzeltme henüz yapılmadı.
+- **Kusur:** v3 genişliği %99 güçle ölçüyor; AM'de gücün çoğu taşıyıcıda olduğu için genişlik küçük çıkıyor ve kayıtların ≈%30'unda (cquam ≈%9) yan bantlar süzmede kesiliyor. Sahadaki B ölçümü için de geçerli. Düzeltme: `signals_v3.width()` — tek çizgide gücün %60'ından fazlası varsa genişlik çizgi dışından da ölçülür (am, vsb, cquam, mask). Kesilen kayıt %0.
+- **Düzeltme sonrası küçük yerel deneme (GB, tür başına 300, test 150, 4096):** genel %73,9 → %74,5; am 35→41, cquam 46→53, tone 59→71. Colab tekrarı bir sonraki iyileştirmeyle birlikte yapılacak (yeni Drive klasörleri `rf_v3b_*`).

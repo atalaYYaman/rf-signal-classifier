@@ -11,6 +11,7 @@ Kural: yeni terim çıkınca buraya bir cümlelik açıklamayla eklenir. Alfabet
 - **SNR (sinyal/gürültü oranı, dB):** Sinyal gücünün gürültüye oranı. 0 dB'de sinyal ile gürültü eşit güçtedir; düştükçe sınıflandırmak zorlaşır.
 - **İşleme kazancı:** Birçok örneği birleştirerek (ortalama, FFT) SNR'ı yapay olarak yükseltmek; N örnek ≈ +10·log10(N) dB. Ton gibi dar sinyaller bundan en çok yararlanır. Bu en iyi durumdur ve sinyalin fazının bilinmesini ister (**eş-fazlı biriktirme**, coherent integration): 4 kat süre ≈ 6 dB.
 - **Eş-fazsız biriktirme (non-coherent integration):** Faz bilinmeden yalnız güçleri (ör. spektrumları) ortalamak. Zayıf sinyalde kazanç kabaca yarıya iner: ≈ 5·log10(N) dB, 4 kat süre ≈ 3 dB.
+- **Taşıyıcı ve yan bant:** Taşıyıcı, yayının ortasındaki bilgi taşımayan sabit frekans; yan bantlar onun iki yanında bilginin bulunduğu kısım. AM'de gücün çoğu taşıyıcıdadır.
 - **Süzme ve hız düşürme (filtering, decimation):** Sinyalin bandı dışındaki her şeyi atıp örnekleme hızını düşürmek; gürültünün çoğu gider, aynı ölçüm sayısı daha uzun süreye yayılır.
 - **Döngüsel tampon (cyclic buffer):** Dalga biçimini SDR'ye bir kez yükleyip cihazın kendisinin tekrar tekrar yayınlaması; TX için USB trafiği durur.
 - **Sembol hata oranı (SER):** Alıcının bir sembolü yanlış kestiği oran; SNR düştükçe artar. QPSK'da rastgele tahminde %75'tir.

@@ -13,6 +13,7 @@ from signals import _unit_power, apply_channel
 
 CLASSES = v2.CLASSES
 FRAC = (0.15, 0.8)      # sinyalin kapladığı bant oranı (log-düzgün)
+LINE_SHARE = 0.6        # tek çizgide bundan fazla güç varsa (taşıyıcı) genişlik çizgi dışından da ölçülür
 MAX_RATIO = 64.0        # en fazla bu kadar hız düşürme (üretim süresi sınırı)
 # hız alt sınırının (10 bin ölçüm/sn) altında kalan çok dar türler ve süzülemeyen darbe: doğal genişlikte kalır
 NATURAL = {"tone", "psk31", "rtty", "morse", "impulse"}
@@ -29,6 +30,22 @@ def occupied(x, keep=0.99):
     t = (1 - keep) / 2 * c[-1]
     lo, hi = np.searchsorted(c, t), np.searchsorted(c, c[-1] - t)
     return lo / len(x) - 0.5, (hi + 1) / len(x) - 0.5
+
+
+def width(x):
+    """Süzgeç genişliği: occupied() ile aynı, ama baskın taşıyıcı varsa yan bantlar ayrıca ölçülür.
+
+    AM'de gücün ~%94'ü taşıyıcıdadır; yalnız %99 güce bakılırsa bilgi taşıyan yan bantlar kesilir.
+    """
+    lo, hi = occupied(x)
+    X = np.fft.fft(x)
+    p = np.abs(X) ** 2
+    idx = (int(np.argmax(p)) + np.arange(-3, 4)) % len(x)
+    if p[idx].sum() > LINE_SHARE * p.sum():
+        X[idx] = 0
+        a, b = occupied(np.fft.ifft(X))
+        lo, hi = min(lo, a), max(hi, b)
+    return lo, hi
 
 
 def _resample(x, m):
@@ -62,7 +79,7 @@ def _filtered(name, rng):
             x = x * np.exp(-2j * np.pi * (lo + hi) / 2 * np.arange(n))
             x = x * np.exp(2j * np.pi * rng.uniform(-0.02, 0.02) * np.arange(n))
         return x
-    lo, hi = occupied(x)
+    lo, hi = width(x)
     ratio = min(frac / (hi - lo), MAX_RATIO)          # eski örnek sayısı / yeni örnek sayısı
     if ratio > 1:                                     # aynı parametrelerle daha uzun üret
         rng.bit_generator.state = state
@@ -71,7 +88,7 @@ def _filtered(name, rng):
             x = v2.GENERATORS[name](rng)
         finally:
             v2.set_length(n)
-        lo, hi = occupied(x)
+        lo, hi = width(x)
         ratio = min(frac / (hi - lo), MAX_RATIO)
     x = x * np.exp(-2j * np.pi * (lo + hi) / 2 * np.arange(len(x)))
     y = _window(_resample(x, max(n, int(round(len(x) / ratio)))), n, rng)

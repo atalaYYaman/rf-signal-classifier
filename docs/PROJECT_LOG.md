@@ -301,3 +301,8 @@ SNR dilimleri (−10…+20 dB, 5'er dB):
 - Bulma %, 4096→16384 (normal): psk31 97→100, bpsk 82→90, nbfm 87→92, wbfm 67→76, qpsk 32→37, psk8 52→60, qam16 30→33, qam64 26→28, qam256 28→33.
 - En çok karışan (16384): cquam→tone 31, am→cquam 30, qam64↔qam256 29/25, tone→cquam 24, qpsk→pi4 23, am→tone 22.
 - Yerel kontrol: AM'de gücün ortanca %94'ü taşıyıcıda; v3'te AM kayıtlarının ≈%30'unda yan bantlar kesiliyor. Karışıklığın bundan olduğu henüz sınanmadı.
+
+### 2026-12-26 — AM genişlik düzeltmesi (D-013)
+- `signals_v3.width()`: baskın taşıyıcı varsa yan bantlar ayrıca ölçülüyor. am/cquam/vsb/mask'ta kesilen kayıt %0; üretici kontrolleri geçti.
+- Yerel deneme (GB, 300/tür): %73,9 → %74,5; am 35→41, cquam 46→53, tone 59→71. Karışıklığın yalnız bir kısmı bu kusurdanmış.
+- Colab hücresi yeni klasör adlarıyla (`rf_v3b_*`) güncellendi; Colab'de henüz çalıştırılmadı. Sahadaki genişlik ölçümü de aynı kuralı izlemeli.

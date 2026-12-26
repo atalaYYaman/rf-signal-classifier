@@ -289,3 +289,9 @@ SNR dilimleri (−10…+20 dB, 5'er dB):
 - Normal sinyal (−10…+20 dB), 4096 → 16384: %83,4 → %87,6. qam64 30→38, qam256 35→39, qam16 40→49, pi4 45→50, qpsk 42→45, apsk 48→63, psk8 60→68, oqpsk 62→79.
 - Yaklaşık her 4 kat uzunluk 3 dB. Kanvas ve hesap sayfası güncellendi.
 - Sıradaki: süzme ve örnekleme hızı kuralı (ilgilenilen en dar ve en geniş sinyal genişliği gerekiyor).
+
+### 2026-12-26 — Süzme kuralına uyan veri (D-013)
+- `src/signals_v3.py` ve `--gen v3` eklendi; boş kayıt yok, özellikler 4096/16384/65536'da sonlu. Üretim ≈6 / 28 / 145 ms/kayıt.
+- Yerel deneme (GB, tür başına 300): v2 %81,6, v3 %73,9. En çok düşenler: isb 93→61, cquam 75→46, fbmc 91→63, jnoise 73→47, am 59→35. vsb 72→89.
+- Yorum (ayrıca sınanmadı): eski veride bant genişliği farkı türü ele veriyordu.
+- Not defterine v3 hücresi eklendi (625/tür, 4096 ve 16384, normal ve zayıf); küçük veriyle yerelde çalıştı. Colab'de çalıştırılmadı.

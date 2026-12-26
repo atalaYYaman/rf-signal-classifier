@@ -132,3 +132,11 @@ Format: **Karar → Gerekçe → Ne zaman yeniden bakılır**
 - **Koşmadan önceki tahmin:** 2048 eğrisi 4096'dan ≈1,5 dB geride; 65536 eğrisi 16384'ten ≈3 dB ileride; QAM/PSK'de artış (miktarı bilinmiyor).
 - **Açık konu (karar verilmedi):** yapay veride zaman ölçekleri sıkıştırılmış, her tür bandın farklı bir oranını kaplıyor. SDR'ye bağlamadan önce süzme ve örnekleme hızı kuralı belirlenip veri ona göre yeniden üretilmeli. Hesaplar: `docs/explain/record_length.html`.
 - **Sonuç (2026-12-26):** zayıf sinyal doğruluğu 2048/4096/16384/65536: %6,9 / %10,4 / %18,7 / %27,7. Eğri kayması ≈2,0 / 3,3 / 2,8 dB (2048→4096 tahminden büyük, diğerleri tahmine yakın). Normal sinyal 4096→16384: %83,4 → %87,6; qam64 30→38, qam256 35→39, qam16 40→49. Uzun kayıt QAM karışıklığını tek başına çözmüyor.
+
+## D-013 — Kapsam: tüm yayın türleri (2026-12-26)
+- **Karar (kullanıcı):** bütün yayın türleri hedefte; makul en dar ve en geniş genişliklerle çalışılacak. Çok zorlayan uçlar kapsam dışına alınabilir, aralıklar sonradan güncellenebilir.
+- **Ölçüm:** üreticide temiz sinyalin %99 güç bant genişliği (16384 ölçüm, tür başına 60, ortanca) örnekleme hızının %0,1 (tone) ile %99 (impulse) arasında; psk31 %0,9, QPSK/QAM %16, OFDM %76.
+- **Süzme ve hız kuralı (kullanıcı onayladı):** genişlik B ölçülür, süzülür, hız ≈4B (alt sınır 10 bin ölçüm/sn). Uygulama `src/signals_v3.py`: sinyal ortalanıp bandın %15–80'ini kaplayacak şekilde yeniden örneklenir (en fazla 64 kat); tone, psk31, rtty, morse, impulse doğal genişlikte; merkez hatası genişliğin ±%5'i; bozulma ve gürültü sonra eklenir. `dataset_v2.py --gen v3`.
+- **SNR tanımı:** artık süzülmüş banttaki SNR; v2 sonuçlarıyla doğrudan karşılaştırılmaz.
+- **B'nin modele ek bilgi olması:** ertelendi; uydurma kHz değerleriyle eğitmek modele sahte ipucu verebilir, önce B'siz ölçülecek.
+- **Küçük yerel deneme (GB, tür başına 300, test 150, 4096, −10…+20 dB):** v2 %81,6 → v3 %73,9.
